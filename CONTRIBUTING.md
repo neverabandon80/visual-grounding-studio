@@ -48,6 +48,6 @@ cd frontend && pnpm e2e
 4. `NOTICE`와 두 README의 예시 이미지 표에 출처·라이선스·작가를 적는다.
 5. 처리 시간 표(`frontend/src/components/Guide.tsx`의 `TIMES`)는 예시를 바꾸면 다시 잰다(`eval/examples/run.py --repeat 3`).
 
-## 보안 문제
+## 문제 알리기
 
-인증이 없는 서비스라는 점(README "Security")을 빼고 보안 문제를 찾으면, 공개 이슈 대신 GitHub의 비공개 보안 알림(Security → Report a vulnerability)으로 알려 주세요.
+버그와 보안 문제는 GitHub Issues로 알려 주세요. 인증이 없는 것은 의도한 동작입니다(README "Security").
