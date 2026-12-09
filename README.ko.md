@@ -2,7 +2,21 @@
 
 [English](README.md)
 
-직접 설치해 쓰는 시각 그라운딩 서비스다. 이미지 한 장과 문장(한국어·영어)을 주면 대상의 위치(원본 픽셀 기준 박스·점), 개수, 이미지 속 글자, 마스크, 배경을 지운 PNG를 돌려준다. 웹 화면과 Claude Code의 MCP 도구로 쓴다. 모델은 GPU 한 장에 올린 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)이고, 설명(caption) 결과만 [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)로 한국어로 옮긴다.
+이미지 한 장과 문장(한국어·영어)을 주면 대상을 찾고, 세고, 글자를 읽고, 배경을 지워 오려 낸다. 웹 화면과 Claude Code용 MCP 도구로 쓴다. 모델은 GPU 한 장에서 도는 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)다.
+
+웹 화면과 안내문은 한국어다.
+
+## 결과 예시
+
+문장 하나를 넣으면 이런 결과가 나온다(RTX 3090 한 장, 웹 화면과 MCP 도구가 그리는 방식으로 그림).
+
+| | |
+| --- | --- |
+| **대상 찾기** · "가운데 빨간 의자" → 박스 1개<br><img src="docs/images/result_refer.jpg" width="100%" alt="대상 찾기 결과: 가운데 빨간 의자에 박스 하나"> | **점** · "사과" → 점 21개<br><img src="docs/images/result_point.jpg" width="100%" alt="점 결과: 바구니 속 사과마다 점 하나"> |
+| **개수** · "전선 위의 새" → 16개(사진 속 새는 17마리, 하나를 놓침)<br><img src="docs/images/result_count.jpg" width="100%" alt="개수 결과: 전선 위 새마다 박스"> | **글자** · 모든 글자 → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="글자 결과: 경고 표지 세 줄에 박스"> |
+| **매팅** · "고양이" → 오려 낸 PNG(체크무늬 = 투명, 가지가 몸 앞을 지나는 곳은 빔)<br><img src="docs/images/result_matte.jpg" width="100%" alt="매팅 결과: 체크무늬 위에 오려 낸 고양이"> | |
+
+예시는 기능을 보여 주는 것이며 정확도 측정이 아니다. 사진 출처는 [라이선스](#라이선스) 절에 있다.
 
 ## 기능
 
@@ -11,43 +25,18 @@
 | `refer` 대상 찾기 | 문장 | 박스 |
 | `detect` 여러 물체 | 범주 1–20개 | 범주별 박스 |
 | `point` 점 | 범주 또는 문장 | 점 |
-| `count` 개수 | 문장, 박스·점 | 개수와 박스·점 |
+| `count` 개수 | 문장(박스 또는 점 방식) | 개수와 박스·점 |
 | `ocr` 글자 | 없음(모든 글자) 또는 찾을 글자 | 글자와 박스 |
 | `similar` 비슷한 것 | 예시 박스 1–5개 | 비슷한 물체 박스 |
-| `caption` 설명 | 없음 | 한국어 문장과 문장 속 대상 박스 |
+| `caption` 설명 | 없음 | 한국어 문장([Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)로 번역)과 문장 속 대상 박스 |
 | `segment` 분할 | 문장 | 박스와 이진 마스크 |
 | `matte` 매팅 | 문장 | 박스, 알파 매트, 오려 낸 PNG |
 
 - 이미지 한 장에 작업 하나를 바로(동기로) 처리한다. RTX 3090 한 장에서 대부분 1.5–3.5초, 설명은 약 12초다.
 - 좌표는 EXIF 회전을 적용한 원본 이미지의 픽셀 기준이다. 올린 이미지와 결과 파일은 1시간 뒤 지운다.
 - 한국어 질의는 번역하지 않고 그대로 모델에 넣는다.
-- 하지 않는 것: 영상 파일, 여러 이미지 일괄 처리, 문서의 표·문단 정리(글자는 읽음), GUI 위치. 작은 대상, 수십 개가 넘는 개수, 도면 기호, 열화상 같은 특수 영상, 순서 지정 질의("왼쪽에서 두 번째"), 한글 글자는 틀릴 수 있다.
-
-## 결과 예시
-
-RTX 3090 한 장에서 돌린 모델 서버의 결과를 MCP 도구와 웹 화면이 그리는 방식(항목 번호, 항목별 색)으로 그린 것이다.
-
-**대상 찾기**, 질의 "가운데 빨간 의자": 가운데 의자 하나를 박스로 찾았다.
-
-![대상 찾기 결과](docs/images/result_refer.jpg)
-
-**점**, 범주 "사과": 사과마다 점 하나, 21개를 찍었다.
-
-![점 결과](docs/images/result_point.jpg)
-
-**개수**, 질의 "전선 위의 새", 박스: 16개를 셌다. 사진 속 새는 17마리로, 하나를 놓쳤다.
-
-![개수 결과](docs/images/result_count.jpg)
-
-**글자**, 모든 글자: CAUTION, OVERHEAD, WORK 세 줄을 위치와 함께 읽었다.
-
-![글자 결과](docs/images/result_ocr.jpg)
-
-**매팅**, 질의 "고양이": 오려 낸 PNG를 체크무늬(투명한 부분) 위에 놓았다. 털 가장자리는 살아 있고, 가지가 몸 앞을 지나는 곳은 비거나 가지가 얇게 남았다.
-
-![매팅 결과](docs/images/result_matte.jpg)
-
-예시는 기능 소개용이며 정확도 측정 결과가 아닙니다. 원본 사진은 Wikimedia Commons(CC0·퍼블릭 도메인)이고, 출처는 "라이선스" 절의 사진 표에 있다.
+- 하지 않는 것: 영상 파일, 여러 이미지 일괄 처리, 문서의 표·문단 정리(글자는 읽음), GUI 위치.
+- 틀릴 수 있는 것: 작은 대상, 수십 개가 넘는 개수, 도면 기호, 열화상 같은 특수 영상, 순서 지정 질의("왼쪽에서 두 번째"), 이미지 속 한글 글자 읽기(`ocr`).
 
 ## 구성
 
@@ -67,7 +56,7 @@ Claude Code (MCP, http://<서버>:8000/mcp) --+--> app  (화면, /api/v1, /mcp, 
 
 ## 빠른 시작
 
-NVIDIA GPU가 있는 리눅스 서버(24GB급 권장. RTX 3090에서 로드 직후 약 13GB, 사람이 많은 매팅 뒤 약 21GB), CUDA 13.0을 지원하는 드라이버, Docker와 Compose v2, NVIDIA Container Toolkit, 디스크 약 24GB(가중치 약 15GB, Docker 이미지 약 9GB)가 필요하다. 단계별 확인과 선택 사항은 [`INSTALL.md`](INSTALL.md)에 있다.
+NVIDIA GPU가 있는 리눅스 서버(24GB급 권장. RTX 3090에서 로드 직후 약 13GB, 사람이 많은 이미지를 매팅한 뒤 약 21GB), CUDA 13.0을 지원하는 드라이버, Docker와 Compose v2, NVIDIA Container Toolkit, 디스크 약 24GB(가중치 약 15GB, Docker 이미지 약 9GB)가 필요하다. 단계별 확인과 선택 사항은 [`INSTALL.md`](INSTALL.md)에 있다.
 
 ```bash
 git clone https://github.com/neverabandon80/visual-grounding-studio.git
@@ -82,15 +71,15 @@ uvx --from huggingface_hub hf download IndexTeam/Index-Translate-2B \
   --revision 9bc08445315723eb9b77d1b93505915eb03c3f01 --local-dir /data/visualgrounding/models/Index-Translate-2B
 sudo chown -R 1000:1000 /data/visualgrounding
 
-# 설정: VISUALGROUNDING_PUBLIC_URL을 http://<서버 주소>:8000으로
 cp -n docker/.env.example docker/.env
+# 이어서 docker/.env의 VISUALGROUNDING_PUBLIC_URL을 http://<서버 주소>:8000으로 바꾼다
 
 docker compose -f docker/compose.yaml build grounder app
 docker compose -f docker/compose.yaml up -d grounder app
 curl -s localhost:8000/health   # {"status":"ok","model":"loaded",...}가 될 때까지 기다린다
 ```
 
-브라우저로 `http://<서버 주소>:8000/`을 열고 예시 카드를 눌러 본다. Claude Code에서 쓰려면:
+브라우저로 `http://<서버 주소>:8000/`을 열고 예시 이미지를 골라 본다. Claude Code에서 쓰려면:
 
 ```bash
 claude mcp add --transport http --scope user visualgrounding http://<서버 주소>:8000/mcp

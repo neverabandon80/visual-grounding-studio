@@ -2,14 +2,25 @@
 
 [한국어](README.ko.md)
 
-Self-hosted visual grounding: give one image and a sentence (Korean or English), get back where the
-target is (boxes and points in original pixels), how many there are, the text in the image, masks,
-and a cut-out PNG with a transparent background. Use it from a web UI or as an MCP tool in Claude
-Code. The model is [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B) on one GPU;
-caption output is translated to Korean with
-[Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B).
+Give one image and a sentence (Korean or English): it finds and counts the target, reads the text in
+the image, and cuts the target out of its background. Use it from a web UI or as an MCP tool in
+Claude Code. The model is
+[WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B) on one GPU.
 
 The web UI and its guide text are in Korean.
+
+## Result examples
+
+One sentence in, these results out (one RTX 3090, drawn as the web UI and MCP tool draw them).
+
+| | |
+| --- | --- |
+| **refer** · "가운데 빨간 의자" (the red chair in the middle) → 1 box<br><img src="docs/images/result_refer.jpg" width="100%" alt="refer result: one box on the middle red chair"> | **point** · "사과" (apple) → 21 points<br><img src="docs/images/result_point.jpg" width="100%" alt="point result: a point on each apple in a basket"> |
+| **count** · "전선 위의 새" (birds on the wire) → 16 (the photo has 17; one missed)<br><img src="docs/images/result_count.jpg" width="100%" alt="count result: boxes on birds sitting on a wire"> | **ocr** · all text → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="ocr result: boxes on the three lines of a caution sign"> |
+| **matte** · "고양이" (cat) → cut-out PNG (checkerboard = transparent; gaps where branches cross the body)<br><img src="docs/images/result_matte.jpg" width="100%" alt="matte result: a cat cut out on a checkerboard"> | |
+
+The examples show what the service does; they are not an accuracy measurement. Photo sources are in
+[License](#license).
 
 ## Features
 
@@ -18,10 +29,10 @@ The web UI and its guide text are in Korean.
 | `refer` | a sentence | box |
 | `detect` | 1–20 categories | boxes per category |
 | `point` | categories or a sentence | points |
-| `count` | a sentence, box or point mode | the count and boxes or points |
+| `count` | a sentence (box or point mode) | the count and boxes or points |
 | `ocr` | nothing (all text) or the text to find | text and boxes |
 | `similar` | 1–5 example boxes | boxes of similar objects |
-| `caption` | nothing | a Korean description and boxes of the objects it names |
+| `caption` | nothing | a Korean description (translated with [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)) and boxes of the objects it names |
 | `segment` | a sentence | boxes and a binary mask |
 | `matte` | a sentence | boxes, an alpha matte and a cut-out PNG |
 
@@ -30,40 +41,11 @@ The web UI and its guide text are in Korean.
 - Coordinates are original image pixels after EXIF rotation. Uploaded images and result files are
   deleted after one hour.
 - Queries in Korean go to the model as they are (not translated).
-- Not covered: video files, batches of images, table or paragraph layout of documents (text is
-  read), GUI element locations. Small objects, counts beyond a few dozen, drawing symbols, special
-  imagery such as thermal, ordinal queries ("the second from the left") and Korean text may be
-  wrong.
-
-## Result examples
-
-Results of the model server on one RTX 3090, drawn the way the MCP tool and the web UI draw them
-(numbered boxes and points; colours per item).
-
-**refer**, query "가운데 빨간 의자" (the red chair in the middle): one box on the middle chair.
-
-![refer result](docs/images/result_refer.jpg)
-
-**point**, category "사과" (apple): one point per apple, 21 points.
-
-![point result](docs/images/result_point.jpg)
-
-**count**, query "전선 위의 새" (birds on the wire), box mode: 16 counted; the photo has 17 birds, one
-was missed.
-
-![count result](docs/images/result_count.jpg)
-
-**ocr**, all text: CAUTION, OVERHEAD and WORK with their boxes.
-
-![ocr result](docs/images/result_ocr.jpg)
-
-**matte**, query "고양이" (cat): the cut-out PNG shown on a checkerboard (the transparent part). The fur
-edge is kept; where branches cross the body the cut-out has gaps or thin leftovers.
-
-![matte result](docs/images/result_matte.jpg)
-
-The examples show what the service does; they are not an accuracy measurement. Source photos are from
-Wikimedia Commons (CC0 or public domain); see the table in "License" for each.
+- Not supported: video files, batches of images, table or paragraph layout of documents (text is
+  read), GUI element locations.
+- May be wrong: small objects, counts beyond a few dozen, symbols in technical drawings, special
+  imagery such as thermal, ordinal queries ("the second from the left"), reading Korean text in
+  images (`ocr`).
 
 ## How it fits together
 
@@ -85,7 +67,7 @@ Claude Code (MCP, http://<server>:8000/mcp) --+--> app  (web UI, /api/v1, /mcp, 
 ## Quick start
 
 Needs a Linux server with an NVIDIA GPU (24 GB class recommended: on an RTX 3090 about 13 GB after
-loading, about 21 GB after a crowded matte), a driver that supports CUDA 13.0, Docker with Compose
+loading, about 21 GB after a matte on a crowded image), a driver that supports CUDA 13.0, Docker with Compose
 v2, the NVIDIA Container Toolkit, and about 24 GB of disk (15 GB of weights, 9 GB of Docker images).
 The full steps, checks and options are in [`INSTALL.md`](INSTALL.md) (Korean).
 
@@ -102,15 +84,15 @@ uvx --from huggingface_hub hf download IndexTeam/Index-Translate-2B \
   --revision 9bc08445315723eb9b77d1b93505915eb03c3f01 --local-dir /data/visualgrounding/models/Index-Translate-2B
 sudo chown -R 1000:1000 /data/visualgrounding
 
-# settings: set VISUALGROUNDING_PUBLIC_URL to http://<server address>:8000
 cp -n docker/.env.example docker/.env
+# then set VISUALGROUNDING_PUBLIC_URL in docker/.env to http://<server address>:8000
 
 docker compose -f docker/compose.yaml build grounder app
 docker compose -f docker/compose.yaml up -d grounder app
 curl -s localhost:8000/health   # wait for {"status":"ok","model":"loaded",...}
 ```
 
-Then open `http://<server address>:8000/` and try an example card. To use it from Claude Code:
+Then open `http://<server address>:8000/` and pick an example image. To use it from Claude Code:
 
 ```bash
 claude mcp add --transport http --scope user visualgrounding http://<server address>:8000/mcp
