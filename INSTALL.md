@@ -14,7 +14,7 @@ NVIDIA GPU가 있는 리눅스 서버에 visual-grounding-studio를 처음 설�
 | 드라이버 | CUDA 13.0을 지원하는 NVIDIA 드라이버 | `nvidia-smi` 머리의 "CUDA Version"이 13.0 이상. 모델 서버 이미지가 CUDA 13.0 런타임이다 |
 | 소프트웨어 | Docker, Docker Compose v2, NVIDIA Container Toolkit | `docker compose version`, `docker run --rm --gpus all nvidia/cuda:13.0.3-runtime-ubuntu24.04 nvidia-smi`로 확인 |
 | RAM | 16GB 이상 권장 | 모델 서버 프로세스 약 10GB |
-| 디스크 | 가중치 약 14.3GB + Docker 이미지 | WeVisOne-VL-4B 9.71GB, Index-Translate-2B 4.57GB. 모델 서버 이미지(torch 포함)는 수 GB다(재지 않음) |
+| 디스크 | 가중치 약 14.3GB + Docker 이미지 약 8.7GB | 가중치: WeVisOne-VL-4B 9.71GB, Index-Translate-2B 4.57GB. 이미지: 모델 서버 8.15GB(torch 포함), app 504MB |
 | 빌드 때 외부 접속 | Docker Hub, GitHub, PyPI, npm 레지스트리 | 5장 |
 | 가중치 받을 때 외부 접속 | Hugging Face | 3장. 실행 중에는 외부에 닿지 않는다(`HF_HUB_OFFLINE=1`) |
 
@@ -121,7 +121,7 @@ docker image ls 'visual-grounding-studio-*'
 - PyPI: 파이썬 패키지(torch 2.11.0 CUDA 13.0 빌드 포함)
 - npm 레지스트리: 화면 빌드 패키지
 
-확인: 오류 없이 끝나고 이미지 둘(`visual-grounding-studio-app`, `visual-grounding-studio-grounder`)이 보인다.
+확인: 오류 없이 끝나고 이미지 둘(`visual-grounding-studio-app` 약 504MB, `visual-grounding-studio-grounder` 약 8.15GB)이 보인다. 처음 빌드는 약 3분 걸렸다(네트워크에 따라 다름).
 
 ---
 
@@ -208,6 +208,5 @@ MCP와 업로드 `curl`은 `VISUALGROUNDING_PUBLIC_URL`로 가므로, 프록시�
 
 - 빈 서버에서 이 문서를 처음부터 끝까지 그대로 따라 해 보지는 않았다. 각 단계는 RTX 3090 서버와 GPU 없는 개발 PC에서 나눠 확인했다.
 - RTX 3090이 아닌 GPU에서의 메모리와 처리 시간, 24GB보다 작은 GPU에서 사람이 많은 매팅이 되는지.
-- 모델 서버 Docker 이미지의 크기.
 - 외부 접속이 막힌 서버(내부 프록시나 미러를 거쳐야 하는 망)에서의 빌드.
 - 1000번 사용자가 서버에 없을 때 `chown 1000:1000`만으로 두 컨테이너가 파일을 쓰고 읽는지.

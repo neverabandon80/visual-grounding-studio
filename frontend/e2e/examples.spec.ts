@@ -132,7 +132,7 @@ test("the four folded guides open and close", async ({ page }) => {
   const guide = page.getByRole("region", { name: "안내" })
   const shown: [string, string][] = [
     ["작업별 설명", "개수를 따로 크게 보여 주지는 않습니다"],
-    ["처리 시간", "약 14초"],
+    ["처리 시간", "약 12초"],
     ["한계", "기준으로 그린 대상도 결과에 들어갑니다"],
     ["Claude Code에서 쓰기", `claude mcp add --transport http --scope user visualgrounding ${MCP}`],
   ]

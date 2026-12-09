@@ -4,17 +4,18 @@ import { settings } from "@/lib/settings"
 import { TASKS } from "@/lib/tasks"
 
 // Model time per task, measured on one RTX 3090 (the examples three times each, eval/examples/run.py
-// --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the two match.
+// --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the two match. 여러 물체 has
+// no example yet; its row was measured on a candidate photo (a fruit plate, three categories).
 const TIMES: readonly [string, string][] = [
-  ["대상 찾기", "1–1.5초"],
-  ["여러 물체", "약 2초"],
-  ["점", "약 2초"],
-  ["개수", "약 3초"],
-  ["글자", "4–4.5초"],
+  ["대상 찾기", "약 1.5초"],
+  ["여러 물체", "약 3초"],
+  ["점", "약 3초"],
+  ["개수", "약 3.5초"],
+  ["글자", "약 2초"],
   ["비슷한 것", "약 2초"],
-  ["설명", "약 14초"],
+  ["설명", "약 12초"],
   ["분할", "2.5–3초"],
-  ["매팅", "약 2초"],
+  ["매팅", "2–2.5초"],
 ]
 
 const LIMITS = [

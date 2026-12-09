@@ -19,8 +19,21 @@ export interface Example {
 }
 
 export const EXAMPLES: readonly Example[] = [
+  { id: "refer_red_chairs", task: "refer", file: "wm_red_chairs.jpg", width: 2048, height: 1366, query: "가운데 빨간 의자" },
+  { id: "point_apples", task: "point", file: "wm_apples_basket.jpg", width: 2048, height: 1781, categories: ["사과"] },
+  { id: "count_birds", task: "count", file: "wm_birds_on_wire.jpg", width: 2048, height: 1536, query: "전선 위의 새", countMode: "box" },
+  { id: "ocr_caution_sign", task: "ocr", file: "wm_caution_sign.jpg", width: 2048, height: 1536, ocrMode: "all" },
+  { id: "similar_screws", task: "similar", file: "wm_loose_screws.jpg", width: 2048, height: 1536, boxes: [[1884, 146, 1975, 237]] },
+  { id: "caption_red_chairs", task: "caption", file: "wm_red_chairs.jpg", width: 2048, height: 1366 },
   { id: "segment_tless_0090", task: "segment", file: "tless_0090.jpg", width: 2560, height: 1920, query: "흰색 부품" },
+  { id: "segment_cat", task: "segment", file: "wm_tabby_cat.jpg", width: 2048, height: 1551, query: "고양이" },
+  { id: "matte_cat", task: "matte", file: "wm_tabby_cat.jpg", width: 2048, height: 1551, query: "고양이" },
+  { id: "matte_plant", task: "matte", file: "wm_potted_plant.jpg", width: 2048, height: 1048, query: "화분의 식물" },
 ]
 
 /** The first screen's cards (result panel empty); `field` is the second line before the task name. */
-export const CARDS: readonly { id: string; field: string }[] = [{ id: "segment_tless_0090", field: "부품" }]
+export const CARDS: readonly { id: string; field: string }[] = [
+  { id: "refer_red_chairs", field: "가구" },
+  { id: "matte_cat", field: "동물" },
+  { id: "segment_tless_0090", field: "부품" },
+]

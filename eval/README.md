@@ -26,7 +26,7 @@ docker compose -f docker/compose.yaml exec -T app python - --internal http://gro
 `candidates.json`의 사례마다 이미지를 올리고(`/api/v1/images`) MCP 도구 `ground`를 한 번 부른다. 화면 예시를 바꾸거나 처리 시간 표를 다시 잴 때 쓴다.
 
 ```bash
-python3 -I eval/examples/run.py --stage <이미지 폴더>              # 사례의 source를 examples/images/로 복사(원본은 읽기만)
+python3 -I eval/examples/run.py --stage .                        # 화면 예시(source)를 examples/images/로 복사(저장소 루트에서)
 python3 -I eval/examples/run.py --base http://localhost:8000      # 한 번씩
 python3 -I eval/examples/run.py --base http://localhost:8000 --repeat 3   # 세 바퀴, times.csv에 중앙값·최댓값
 ```

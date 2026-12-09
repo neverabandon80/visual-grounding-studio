@@ -84,7 +84,7 @@ export const TASKS: readonly TaskInfo[] = [
     english: "Captioning",
     description: "사진을 한국어 문장으로 설명하고, 문장 속 대상을 표시합니다.",
     detail:
-      "사진을 한국어 문장으로 설명하고, 문장에 나온 대상을 박스로 표시합니다. 입력은 없고 약 14초 걸립니다.",
+      "사진을 한국어 문장으로 설명하고, 문장에 나온 대상을 박스로 표시합니다. 입력은 없고 약 12초 걸립니다.",
     group: "position",
     input: "none",
   },

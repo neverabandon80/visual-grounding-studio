@@ -25,8 +25,8 @@ The web UI and its guide text are in Korean.
 | `segment` | a sentence | boxes and a binary mask |
 | `matte` | a sentence | boxes, an alpha matte and a cut-out PNG |
 
-- One image, one task, answered synchronously. On one RTX 3090 most tasks take 1–4.5 s; `caption`
-  about 14 s.
+- One image, one task, answered synchronously. On one RTX 3090 most tasks take 1.5–3.5 s; `caption`
+  about 12 s.
 - Coordinates are original image pixels after EXIF rotation. Uploaded images and result files are
   deleted after one hour.
 - Queries in Korean go to the model as they are (not translated).
@@ -56,8 +56,8 @@ Claude Code (MCP, http://<server>:8000/mcp) --+--> app  (web UI, /api/v1, /mcp, 
 
 Needs a Linux server with an NVIDIA GPU (24 GB class recommended: on an RTX 3090 about 13 GB after
 loading, about 21 GB after a crowded matte), a driver that supports CUDA 13.0, Docker with Compose
-v2, the NVIDIA Container Toolkit and about 15 GB for the weights. The full steps, checks and
-options are in [`INSTALL.md`](INSTALL.md) (Korean).
+v2, the NVIDIA Container Toolkit, and about 24 GB of disk (15 GB of weights, 9 GB of Docker images).
+The full steps, checks and options are in [`INSTALL.md`](INSTALL.md) (Korean).
 
 ```bash
 git clone https://github.com/neverabandon80/visual-grounding-studio.git
@@ -114,11 +114,19 @@ fake model server, and the project layout. Tools for checking a running server a
   [WeVisOne-VL code](https://github.com/Tencent/WeVisOne-VL) (Apache-2.0) at build time.
 - **Example images** (`frontend/src/gallery/`): each under its own license.
 
-  | File | Source | License | Author |
-  | --- | --- | --- | --- |
-  | `tless_0090.jpg` (and its thumbnail) | [T-LESS dataset](https://bop.felk.cvut.cz/datasets/) | CC BY 4.0 | T. Hodaň et al. |
+  | File | Source | License | Author | Changes |
+  | --- | --- | --- | --- | --- |
+  | `wm_red_chairs.jpg` | [Wikimedia Commons: Red chairs.jpg](https://commons.wikimedia.org/wiki/File:Red_chairs.jpg) | CC0 | www.Pixel.la Free Stock Photos | resized |
+  | `wm_apples_basket.jpg` | [Wikimedia Commons: Apples in basket 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg) | Public domain | George Chernilevsky | resized |
+  | `wm_birds_on_wire.jpg` | [Wikimedia Commons: 5082Flocks of birds sitting on electric wires in the Philippines 01.jpg](https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg) | CC0 | JFVelasquez Floro | resized |
+  | `wm_caution_sign.jpg` | [Wikimedia Commons: Caution Overhead Work sign.jpg](https://commons.wikimedia.org/wiki/File:Caution_Overhead_Work_sign.jpg) | CC0 | The Navigators | resized |
+  | `wm_loose_screws.jpg` | [Wikimedia Commons: Vis en vrac.JPG](https://commons.wikimedia.org/wiki/File:Vis_en_vrac.JPG) | Public domain | Medjaï | — |
+  | `wm_tabby_cat.jpg` | [Wikimedia Commons: Brown tabby cat 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg) | Public domain | George Chernilevsky | resized |
+  | `wm_potted_plant.jpg` | [Wikimedia Commons: Potted plant. (Maceta).jpg](https://commons.wikimedia.org/wiki/File:Potted_plant._%28Maceta%29.jpg) | CC0 | Omar García | cropped, resized |
+  | `tless_0090.jpg` | [T-LESS dataset](https://bop.felk.cvut.cz/datasets/) | CC BY 4.0 | T. Hodaň et al. | — |
 
-  The thumbnail is a 320 px reduction of the image.
+  "Resized": to at most 2048 px on the long side. Every image is saved again without metadata, and
+  its thumbnail in `thumbs/` is the same image reduced to 320 px.
 
 - Fonts: IBM Plex Sans KR and IBM Plex Mono, SIL Open Font License 1.1
   ([`frontend/public/licenses/`](frontend/public/licenses/)).

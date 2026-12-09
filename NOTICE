@@ -56,10 +56,32 @@ For training data and use conditions, see each model card and the authors' docum
 Images and data in this repository
 ------------------------------------------------------------------------------------------------
 
-frontend/src/gallery/images/tless_0090.jpg, frontend/src/gallery/thumbs/tless_0090.jpg
-  From the T-LESS dataset (T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis),
-  https://bop.felk.cvut.cz/datasets/, licensed under CC BY 4.0
-  (https://creativecommons.org/licenses/by/4.0/). The thumbnail is reduced to 320 px.
+frontend/src/gallery/images/ and thumbs/ (example images; thumbnails are the same images at 320 px,
+every image saved again without metadata)
+  wm_red_chairs.jpg: Wikimedia Commons, File:Red chairs.jpg
+    https://commons.wikimedia.org/wiki/File:Red_chairs.jpg
+    CC0, www.Pixel.la Free Stock Photos; resized to 2048 px.
+  wm_apples_basket.jpg: Wikimedia Commons, File:Apples in basket 2018 G1.jpg
+    https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg
+    Public domain, George Chernilevsky; resized to 2048 px.
+  wm_birds_on_wire.jpg: Wikimedia Commons, File:5082Flocks of birds sitting on electric wires in the Philippines 01.jpg
+    https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg
+    CC0, JFVelasquez Floro; resized to 2048 px.
+  wm_caution_sign.jpg: Wikimedia Commons, File:Caution Overhead Work sign.jpg
+    https://commons.wikimedia.org/wiki/File:Caution_Overhead_Work_sign.jpg
+    CC0, The Navigators; resized to 2048 px.
+  wm_loose_screws.jpg: Wikimedia Commons, File:Vis en vrac.JPG
+    https://commons.wikimedia.org/wiki/File:Vis_en_vrac.JPG
+    Public domain, Medjaï; not resized.
+  wm_tabby_cat.jpg: Wikimedia Commons, File:Brown tabby cat 2018 G1.jpg
+    https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg
+    Public domain, George Chernilevsky; resized to 2048 px.
+  wm_potted_plant.jpg: Wikimedia Commons, File:Potted plant. (Maceta).jpg
+    https://commons.wikimedia.org/wiki/File:Potted_plant._%28Maceta%29.jpg
+    CC0, Omar García; cropped and resized to 2048 px.
+  tless_0090.jpg: from the T-LESS dataset (T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas,
+    M. Lourakis, X. Zabulis), https://bop.felk.cvut.cz/datasets/, licensed under CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/).
 
 backend/tests/fixtures/model_responses.jsonl
   Text responses of WeVisOne-VL-4B for the demo images of the WeVisOne-VL repository, with the
