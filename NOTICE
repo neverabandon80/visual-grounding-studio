@@ -1,0 +1,69 @@
+visual-grounding-studio
+Copyright 2026 neverabandon80
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository does not contain model weights or third-party source code. The notices below cover
+what the repository contains, what its Docker images install, and what the user downloads.
+
+------------------------------------------------------------------------------------------------
+Software installed or downloaded at build time (not included in this repository)
+------------------------------------------------------------------------------------------------
+
+WeVisOne-VL (code)
+  https://github.com/Tencent/WeVisOne-VL, commit 9a6bcd85404505df0d05cfb5d97512ccacf35dee
+  Copyright (C) 2026 Tencent. Apache License 2.0.
+  Installed into the model server image by docker/Dockerfile.grounder. backend/grounder/outputs.py
+  re-implements the response parsing rules of wevisone_vl.visualization.parse_predictions, and
+  the service's combined alpha is compared with that module's combined_alpha in
+  eval/examples/alpha_compare.py.
+
+Python packages (backend/uv.lock, app image)
+  fastapi, starlette, pydantic, uvicorn, httpx, mcp (Model Context Protocol Python SDK), numpy,
+  pillow, python-multipart and their dependencies. Licenses: MIT, BSD-2-Clause, BSD-3-Clause,
+  Apache-2.0, PSF-2.0, MIT-CMU (Pillow); certifi is MPL-2.0 (used unmodified).
+  The model server image also installs WeVisOne-VL's pinned dependencies (torch, torchvision,
+  transformers, accelerate, safetensors, huggingface-hub, scipy, matplotlib, pycocotools,
+  supervision, qwen-vl-utils); see their own licenses.
+
+npm packages (frontend/pnpm-lock.yaml, built into the web UI)
+  react, react-dom, radix-ui, lucide-react (ISC; icons derived from Feather are MIT),
+  class-variance-authority (Apache-2.0), cn, tailwindcss, tw-animate-css, shadcn and their
+  dependencies. Licenses: MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0;
+  build tools only: lightningcss (MPL-2.0), caniuse-lite (CC-BY-4.0).
+
+------------------------------------------------------------------------------------------------
+Fonts (bundled into the web UI build)
+------------------------------------------------------------------------------------------------
+
+IBM Plex Sans KR, IBM Plex Mono (via @fontsource packages)
+  Copyright IBM Corp. SIL Open Font License 1.1; "Plex" is a Reserved Font Name.
+  License texts: frontend/public/licenses/IBM-Plex-Sans-KR-OFL.txt, IBM-Plex-Mono-OFL.txt
+  (served with the web UI under /licenses/).
+
+------------------------------------------------------------------------------------------------
+Model weights (downloaded by the user, not included)
+------------------------------------------------------------------------------------------------
+
+tencent/WeVisOne-VL-4B, revision 6b44a45873b4bbc7dca383922504430dc60eca23
+  https://huggingface.co/tencent/WeVisOne-VL-4B  Apache-2.0 per its model card.
+IndexTeam/Index-Translate-2B, revision 9bc08445315723eb9b77d1b93505915eb03c3f01
+  https://huggingface.co/IndexTeam/Index-Translate-2B  Apache-2.0 per its model card.
+  Only its prompt format is followed (model card, "Inference"); none of its code is used.
+For training data and use conditions, see each model card and the authors' documents.
+
+------------------------------------------------------------------------------------------------
+Images and data in this repository
+------------------------------------------------------------------------------------------------
+
+frontend/src/gallery/images/tless_0090.jpg, frontend/src/gallery/thumbs/tless_0090.jpg
+  From the T-LESS dataset (T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis),
+  https://bop.felk.cvut.cz/datasets/, licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). The thumbnail is reduced to 320 px.
+
+backend/tests/fixtures/model_responses.jsonl
+  Text responses of WeVisOne-VL-4B for the demo images of the WeVisOne-VL repository, with the
+  boxes, points and counts read from them. No image data.
+
+frontend/e2e/fixtures/photo.png, rotated.jpg
+  Made for the tests (plain shapes).

@@ -1,0 +1,97 @@
+# visual-grounding-studio
+
+[English](README.md)
+
+직접 설치해 쓰는 시각 그라운딩 서비스다. 이미지 한 장과 문장(한국어·영어)을 주면 대상의 위치(원본 픽셀 기준 박스·점), 개수, 이미지 속 글자, 마스크, 배경을 지운 PNG를 돌려준다. 웹 화면과 Claude Code의 MCP 도구로 쓴다. 모델은 GPU 한 장에 올린 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)이고, 설명(caption) 결과만 [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)로 한국어로 옮긴다.
+
+## 기능
+
+| 작업 | 주는 것 | 받는 것 |
+| --- | --- | --- |
+| `refer` 대상 찾기 | 문장 | 박스 |
+| `detect` 여러 물체 | 범주 1–20개 | 범주별 박스 |
+| `point` 점 | 범주 또는 문장 | 점 |
+| `count` 개수 | 문장, 박스·점 | 개수와 박스·점 |
+| `ocr` 글자 | 없음(모든 글자) 또는 찾을 글자 | 글자와 박스 |
+| `similar` 비슷한 것 | 예시 박스 1–5개 | 비슷한 물체 박스 |
+| `caption` 설명 | 없음 | 한국어 문장과 문장 속 대상 박스 |
+| `segment` 분할 | 문장 | 박스와 이진 마스크 |
+| `matte` 매팅 | 문장 | 박스, 알파 매트, 오려 낸 PNG |
+
+- 이미지 한 장에 작업 하나를 바로(동기로) 처리한다. RTX 3090 한 장에서 대부분 1–4.5초, 설명은 약 14초다.
+- 좌표는 EXIF 회전을 적용한 원본 이미지의 픽셀 기준이다. 올린 이미지와 결과 파일은 1시간 뒤 지운다.
+- 한국어 질의는 번역하지 않고 그대로 모델에 넣는다.
+- 하지 않는 것: 영상 파일, 여러 이미지 일괄 처리, 문서의 표·문단 정리(글자는 읽음), GUI 위치. 작은 대상, 수십 개가 넘는 개수, 도면 기호, 열화상 같은 특수 영상, 순서 지정 질의("왼쪽에서 두 번째"), 한글 글자는 틀릴 수 있다.
+
+## 구성
+
+```
+브라우저 ------------------------------+
+Claude Code (MCP, http://<서버>:8000/mcp) --+--> app  (화면, /api/v1, /mcp, /health. GPU 없음)
+                                                   |  대기 상한, 요청 제한 시간
+                                                   v
+                                              grounder (GPU 한 장의 WeVisOne-VL, 한 번에 한 요청)
+                                                   |
+                                  결과 파일 <데이터 폴더>/files/ (1시간 뒤 삭제)
+```
+
+- 호스트에 여는 포트는 `app` 하나다. `grounder`는 포트를 열지 않는다.
+- 이미지를 먼저 올리고(`POST /api/v1/images` → `image_id`), `POST /api/v1/ground`에 그 번호로 작업을 요청한다. API는 [`docs/openapi.yaml`](docs/openapi.yaml).
+- 화면은 리버스 프록시의 경로 접두어 아래에서도 동작한다(`X-Forwarded-Prefix`).
+
+## 빠른 시작
+
+NVIDIA GPU가 있는 리눅스 서버(24GB급 권장. RTX 3090에서 로드 직후 약 13GB, 사람이 많은 매팅 뒤 약 21GB), CUDA 13.0을 지원하는 드라이버, Docker와 Compose v2, NVIDIA Container Toolkit, 가중치용 디스크 약 15GB가 필요하다. 단계별 확인과 선택 사항은 [`INSTALL.md`](INSTALL.md)에 있다.
+
+```bash
+git clone https://github.com/neverabandon80/visual-grounding-studio.git
+cd visual-grounding-studio
+
+# 데이터·가중치 폴더(소유자는 컨테이너 사용자 uid 1000)
+sudo mkdir -p /data/visualgrounding/models /data/visualgrounding/files
+sudo chown -R "$USER" /data/visualgrounding/models
+uvx --from huggingface_hub hf download tencent/WeVisOne-VL-4B \
+  --revision 6b44a45873b4bbc7dca383922504430dc60eca23 --local-dir /data/visualgrounding/models/WeVisOne-VL-4B
+uvx --from huggingface_hub hf download IndexTeam/Index-Translate-2B \
+  --revision 9bc08445315723eb9b77d1b93505915eb03c3f01 --local-dir /data/visualgrounding/models/Index-Translate-2B
+sudo chown -R 1000:1000 /data/visualgrounding
+
+# 설정: VISUALGROUNDING_PUBLIC_URL을 http://<서버 주소>:8000으로
+cp -n docker/.env.example docker/.env
+
+docker compose -f docker/compose.yaml build grounder app
+docker compose -f docker/compose.yaml up -d grounder app
+curl -s localhost:8000/health   # {"status":"ok","model":"loaded",...}가 될 때까지 기다린다
+```
+
+브라우저로 `http://<서버 주소>:8000/`을 열고 예시 카드를 눌러 본다. Claude Code에서 쓰려면:
+
+```bash
+claude mcp add --transport http --scope user visualgrounding http://<서버 주소>:8000/mcp
+```
+
+무엇을 말하면 되는지와 도구가 돌려주는 것은 [`docs/MCP.md`](docs/MCP.md)에 있다.
+
+## 보안
+
+- **인증이 없다.** 화면, API, MCP가 포트에 닿는 누구에게나 열린다. 신뢰할 수 있는 네트워크에서만 쓰거나, 앞에 인증하는 리버스 프록시를 둔다.
+- **이미지 주소 입력(`image_url`)은 기본으로 꺼져 있다.** 켜면(`VG_IMAGE_URL_ALLOWED_NETS`) 서버가 사용자를 대신해 그 주소에 접속하므로, 믿을 수 있는 이미지 서버의 네트워크만 적는다(SSRF 위험). 루프백, 링크 로컬, 서버 자기 주소는 늘 거부하고 리다이렉트는 따라가지 않는다. `INSTALL.md` 10장.
+- 올린 이미지와 결과 파일은 지워지기 전까지(기본 1시간) 주소를 아는 사람이 받을 수 있다.
+
+## 개발
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md): GPU 없이 도는 시험, 가짜 모델 서버를 붙인 e2e 시험, 디렉터리 구성. 떠 있는 서버를 확인하는 도구는 [`eval/README.md`](eval/README.md).
+
+## 라이선스
+
+- **코드:** Apache License 2.0. [`LICENSE`](LICENSE)와 [`NOTICE`](NOTICE).
+- **모델 가중치:** 이 저장소에 들어 있지 않고 직접 받는다. WeVisOne-VL-4B와 Index-Translate-2B는 모델 카드에 Apache-2.0으로 공개되어 있다. 학습 데이터와 사용 조건은 각 모델 카드와 원 저자 문서를 본다. 모델 서버 이미지는 빌드 때 [WeVisOne-VL 코드](https://github.com/Tencent/WeVisOne-VL)(Apache-2.0)를 받아 설치한다.
+- **예시 이미지**(`frontend/src/gallery/`): 장마다 따로 정한 라이선스를 따른다.
+
+  | 파일 | 출처 | 라이선스 | 작가 |
+  | --- | --- | --- | --- |
+  | `tless_0090.jpg`(와 썸네일) | [T-LESS 데이터셋](https://bop.felk.cvut.cz/datasets/) | CC BY 4.0 | T. Hodaň 외 |
+
+  썸네일은 이미지를 320px로 줄인 것이다.
+
+- 글꼴: IBM Plex Sans KR, IBM Plex Mono, SIL Open Font License 1.1([`frontend/public/licenses/`](frontend/public/licenses/)).

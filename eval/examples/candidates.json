@@ -1,0 +1,6 @@
+{
+  "about": "Example candidates for run.py. image: a name under eval/examples/images/ (copied there by run.py --stage from source, relative to the folder given to --stage) or an absolute path. The web UI's examples (frontend/src/gallery/list.ts) are the ones picked from these. origin: where the image comes from and its license.",
+  "candidates": [
+    {"id": "segment_tless_0090", "group": "example", "task": "segment", "image": "tless_0090.jpg", "source": "frontend/src/gallery/images/tless_0090.jpg", "query": "흰색 부품", "origin": "T-LESS dataset, CC BY 4.0"}
+  ]
+}
