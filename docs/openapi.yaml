@@ -1,0 +1,267 @@
+openapi: 3.1.0
+info:
+  title: visualgrounding API
+  version: 1.0.0
+  description: |
+    이미지 한 장과 문장으로 대상의 위치(박스·점), 개수, 글자, 마스크·알파 매트를 돌려준다(한 장 찾기, 모델 WeVisOne-VL).
+    한 장 찾기는 동기로 처리한다. 모델 서버는 한 번에 한 요청만 처리하고, 나머지는 기다린다.
+    좌표는 EXIF 회전을 적용한 이미지 기준 픽셀이다. 박스는 [x1, y1, x2, y2], 점은 [x, y].
+    마스크·매트·오려 낸 이미지는 응답에 넣지 않고 파일 주소(상대 경로)로 준다. 파일은 TTL 뒤 지운다.
+servers:
+  - url: /api/v1
+
+paths:
+  /health:
+    servers:
+      - url: /
+    get:
+      summary: 상태 확인 (로드밸런서·리버스 프록시가 호출할 수 있음)
+      description: 루트 경로다(/api/v1 아래가 아님). 모델 서버가 모델을 올렸으면 200, 아니면 503.
+      operationId: getHealth
+      responses:
+        "200":
+          description: 정상
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoCache" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: 모델 서버가 준비되지 않음
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoCache" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /images:
+    post:
+      summary: 이미지 올리기
+      description: |
+        이미지를 올려 image_id를 받는다. EXIF 회전을 적용해 저장하고 그 크기를 돌려준다. TTL(기본 1시간) 뒤 지운다.
+        MCP를 쓰는 Claude Code는 로컬 파일을 이 경로로 먼저 올린다.
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: JPEG, PNG, WebP }
+      responses:
+        "201":
+          description: 저장됨
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoCache" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImageInfo" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /ground:
+    post:
+      summary: 찾기
+      description: |
+        image_id와 image_url 중 하나만 준다. task별 필수 입력은 GroundRequest 설명을 따른다.
+        모델 출력이 잘렸거나(truncated) 형식이 맞지 않으면(invalid_output) 200으로 답하고 status에 적는다.
+        truncated는 끝까지 읽힌 항목을 남기고 마지막 깨진 블록만 버린다(count는 실제보다 적을 수 있다).
+        invalid_output은 items가 비어 있다. 두 경우 모두 raw_output은 남긴다.
+      operationId: ground
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroundRequest" }
+            examples:
+              refer: { value: { image_id: "img_7f3a2c", task: refer, query: "마이크를 든 소년들" } }
+              detect: { value: { image_id: "img_7f3a2c", task: detect, categories: ["소파", "램프"] } }
+              point: { value: { image_id: "img_7f3a2c", task: point, categories: ["개"] } }
+              count: { value: { image_id: "img_7f3a2c", task: count, query: "흰색 체스 말", mode: box } }
+              ocr_all: { value: { image_id: "img_7f3a2c", task: ocr } }
+              ocr_find: { value: { image_id: "img_7f3a2c", task: ocr, query: "COFFEE" } }
+              segment: { value: { image_id: "img_7f3a2c", task: segment, query: "파라솔" } }
+              matte: { value: { image_id: "img_7f3a2c", task: matte, query: "사람" } }
+              similar: { value: { image_id: "img_7f3a2c", task: similar, reference_boxes: [[120, 80, 360, 300]] } }
+              caption: { value: { image_id: "img_7f3a2c", task: caption } }
+      responses:
+        "200":
+          description: 처리됨 (찾지 못한 경우와 모델 출력 문제 포함)
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoCache" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroundResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+        "504": { $ref: "#/components/responses/Error" }
+
+  /files/{file_id}:
+    get:
+      summary: 결과 파일 내려받기 (마스크, 알파, 오려 낸 이미지)
+      description: PNG. TTL이 지나면 404.
+      operationId: getFile
+      parameters:
+        - { name: file_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/Error" }
+
+
+components:
+  headers:
+    NoCache:
+      description: 브라우저가 옛 응답을 쓰지 않게 한다
+      schema: { type: string, const: no-cache }
+
+  responses:
+    Error:
+      description: 오류
+      headers:
+        Cache-Control: { $ref: "#/components/headers/NoCache" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Health:
+      type: object
+      required: [status, model]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        model: { type: string, enum: [loaded, loading, unavailable] }
+        queue_length: { type: integer, minimum: 0, description: 처리 중이거나 기다리는 /ground 요청 수 }
+
+    ImageInfo:
+      type: object
+      required: [image_id, width, height, expires_at]
+      properties:
+        image_id: { type: string }
+        width: { type: integer, description: EXIF 회전 적용 후 }
+        height: { type: integer, description: EXIF 회전 적용 후 }
+        expires_at: { type: string, format: date-time }
+
+    GroundRequest:
+      type: object
+      required: [task]
+      properties:
+        image_id: { type: string, description: /images로 받은 id. image_url과 함께 주면 400 }
+        image_url: { type: string, format: uri, description: http(s)만. 서버가 내려받는다(크기·시간 제한). 서버 설정 VG_IMAGE_URL_ALLOWED_NETS의 네트워크만 받고, 설정이 없으면 꺼져 있어 422 }
+        task:
+          type: string
+          enum: [refer, detect, point, count, ocr, segment, matte, similar, caption]
+          description: |
+            refer: query 필수(대상을 가리키는 문장). 박스.
+            detect: categories 필수(1–20개). 박스.
+            point: categories 또는 query 중 하나 필수. 점.
+            count: query 필수, mode(box·point). 개수 + 박스 또는 점.
+            ocr: query 없음 = 모든 글자, query 있음 = 그 글자 찾기. 글자 + 박스.
+            segment: query 필수. 박스 + 이진 마스크.
+            matte: query 필수. 박스 + 알파 매트 + 오려 낸 이미지.
+            similar: reference_boxes 필수(1–5개). 비슷한 물체 박스.
+            caption: 입력 없음. 문장 + 문장 속 대상 박스.
+        query: { type: string, minLength: 1, maxLength: 300 }
+        categories:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 60 }
+          minItems: 1
+          maxItems: 20
+        mode: { type: string, enum: [box, point], description: count에서만. 생략하면 box }
+        reference_boxes:
+          type: array
+          description: similar에서만. 원본 픽셀 [x1, y1, x2, y2]
+          items: { type: array, items: { type: number }, minItems: 4, maxItems: 4 }
+          minItems: 1
+          maxItems: 5
+        mask_threshold:
+          type: number
+          minimum: 0.05
+          maximum: 0.95
+          description: segment에서만. 생략하면 0.5
+      description: 작업에 쓰이지 않는 필드를 주면 400 INVALID_REQUEST.
+
+    GroundResult:
+      type: object
+      required: [status, task, image, found, items, elapsed_ms, prompt_used, raw_output]
+      properties:
+        status: { type: string, enum: [ok, truncated, invalid_output] }
+        task: { type: string }
+        image:
+          type: object
+          required: [width, height]
+          properties:
+            image_id: { type: string }
+            width: { type: integer }
+            height: { type: integer }
+        found: { type: boolean, description: 항목이 하나 이상이면 true(truncated 포함) }
+        count: { type: integer, description: count 작업의 개수 }
+        caption: { type: string, description: caption 작업의 문장(박스 토큰을 뺀 글). 한국어로 옮긴 글이다(translation 참고). 영어 원문은 raw_output }
+        translation:
+          type: string
+          enum: [ok, failed]
+          description: caption에서만. ok면 caption과 items의 label이 한국어 번역, failed면 번역하지 못해 영어 원문 그대로(번역기 없음, 실패, 잘림, 라벨 수 불일치)
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Item" }
+        files:
+          type: object
+          description: segment·matte에서만
+          properties:
+            alpha_url: { type: string, description: 모든 인스턴스를 합친 알파(그레이 PNG). segment는 이진 }
+            cutout_url: { type: string, description: 오려 낸 이미지(RGBA PNG) }
+        query: { type: string, description: 사용자가 넣은 질의(범주는 쉼표로 이음) }
+        elapsed_ms: { type: integer, description: 모델 처리 시간(기다린 시간 제외) }
+        waited_ms: { type: integer }
+        prompt_used: { type: string }
+        raw_output: { type: string, description: 모델 원본 출력 }
+
+    Item:
+      type: object
+      required: [label]
+      properties:
+        label: { type: string, description: '사용자가 넣은 질의·범주. ocr은 인식 글자, similar는 "비슷한 물체", caption은 문장 속 대상 이름(한국어로 옮김, translation 참고)' }
+        boxes:
+          type: array
+          items: { type: array, items: { type: integer }, minItems: 4, maxItems: 4 }
+        points:
+          type: array
+          items: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 }
+        mask_urls:
+          type: array
+          description: segment·matte에서 boxes와 같은 순서의 인스턴스별 그레이 PNG 주소. 마스크가 없는 박스는 null
+          items: { type: [string, "null"] }
+
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_REQUEST        # 400 필드 조합 오류
+            - UNSUPPORTED_OPTION     # 400 아직 지원하지 않는 값
+            - IMAGE_NOT_FOUND        # 404 image_id·file_id 없음·만료
+            - IMAGE_TOO_LARGE        # 413 바이트·화소 상한 초과
+            - UNSUPPORTED_MEDIA      # 415 JPEG·PNG·WebP 아님
+            - INVALID_IMAGE          # 422 열 수 없는 이미지
+            - IMAGE_URL_FAILED       # 422 image_url 내려받기 실패(꺼져 있음 포함)
+            - BUSY                   # 429 기다리는 요청이 상한을 넘음
+            - MODEL_ERROR            # 502 모델 서버 오류 응답
+            - MODEL_NOT_READY        # 503 모델 서버에 닿지 않거나 모델을 올리는 중
+            - TIMEOUT                # 504 요청 제한 시간 초과
+        message: { type: string, description: 사람이 읽을 한국어 설명 }

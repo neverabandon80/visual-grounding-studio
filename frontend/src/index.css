@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/ibm-plex-sans-kr/400.css";
+@import "@fontsource/ibm-plex-sans-kr/500.css";
+@import "@fontsource/ibm-plex-sans-kr/600.css";
+@import "@fontsource/ibm-plex-sans-kr/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Design tokens. --unselected is for borders, unselected boxes and disabled controls only; it is under 4.5:1 on white, so text
+   uses --text-2. */
+:root {
+  color-scheme: light;
+  --bg: #f5f5f2;
+  --surface: #ffffff;
+  --surface-2: #f0f0ec;
+  --text: #17181a;
+  --text-2: #55585e;
+  --line: #e2e2dc;
+  --line-strong: #8e9198;
+  --hero: #1d2126;
+  --hero-text: #d5d8dd;
+  --select: #1f55b8;
+  --select-soft: #eef3fc;
+  --mark: #d9711c;
+  --mark-text: #8a4a0e;
+  --ok: #24572b;
+  --ok-soft: #eef5ee;
+  --danger: #a61b1b;
+  --unselected: #8e9198;
+  --button: #17181a;
+  --on-button: #ffffff;
+}
+
+/* Dark mode: no mockup; same roles, tokens swapped, text pairs at 4.5:1 or more. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121416;
+    --surface: #1b1e21;
+    --surface-2: #24282c;
+    --text: #ecedee;
+    --text-2: #b4b8be;
+    --line: #33373c;
+    --line-strong: #6b7078;
+    --hero: #0b0d0f;
+    --hero-text: #c9ccd1;
+    --select: #8fb0f2;
+    --select-soft: #1d2a42;
+    --mark: #e08a40;
+    --mark-text: #f0b27a;
+    --ok: #8fd19a;
+    --ok-soft: #1c2c1f;
+    --danger: #f2a0a0;
+    --unselected: #6b7078;
+    --button: #ecedee;
+    --on-button: #121416;
+  }
+}
+
+/* shadcn components read these names; they point at the tokens above. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--button);
+  --primary-foreground: var(--on-button);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-2);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--select);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans KR", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-hero: var(--hero);
+  --color-hero-text: var(--hero-text);
+  --color-text-2: var(--text-2);
+  --color-line: var(--line);
+  --color-select: var(--select);
+  --color-select-soft: var(--select-soft);
+  --color-mark: var(--mark);
+  --color-mark-text: var(--mark-text);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-unselected: var(--unselected);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

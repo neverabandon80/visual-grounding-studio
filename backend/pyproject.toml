@@ -1,0 +1,33 @@
+[project]
+name = "visualgrounding"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "httpx>=0.28.1",
+    "mcp==2.3.0",
+    "numpy==2.2.6",
+    "pillow==12.2.0",
+    "python-multipart>=0.0.33",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "gpu: requires a GPU and model weights (not run by default)",
+]
+
+[tool.ruff]
+target-version = "py313"

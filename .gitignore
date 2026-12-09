@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+.env
+
+# Example run images and outputs (eval/examples/run.py)
+eval/examples/images/
+eval/examples/out/

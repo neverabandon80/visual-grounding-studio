@@ -1,0 +1,40 @@
+# Model server: WeVisOne-VL on one GPU. Weights are mounted, not baked in.
+# Build context: repository root.
+# Base: CUDA 13.0 runtime; torch 2.11.0 from PyPI is the cu130 build (2.11.0+cu130), so the host
+# driver must support CUDA 13.0.
+
+FROM astral/uv:0.12.23 AS uv
+
+FROM nvidia/cuda:13.0.3-runtime-ubuntu24.04 AS build
+COPY --from=uv /uv /usr/local/bin/uv
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ENV UV_PYTHON_INSTALL_DIR=/opt/python \
+    UV_PYTHON_PREFERENCE=only-managed \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+WORKDIR /src/backend
+# Server packages (fastapi, uvicorn) at the versions in backend/uv.lock.
+COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
+RUN uv python install 3.13 && uv sync --frozen --no-dev
+# WeVisOne-VL pinned commit (fetched from GitHub at build time); its own pins (torch 2.11.0,
+# transformers 5.12.1) as they are. No vllm extra: the transformers backend only.
+ARG WEVISONE_COMMIT=9a6bcd85404505df0d05cfb5d97512ccacf35dee
+RUN git clone https://github.com/Tencent/WeVisOne-VL /src/WeVisOne-VL \
+    && git -C /src/WeVisOne-VL checkout --detach ${WEVISONE_COMMIT} \
+    && uv pip install --python /opt/venv/bin/python /src/WeVisOne-VL
+
+FROM nvidia/cuda:13.0.3-runtime-ubuntu24.04
+COPY --from=build /opt/python /opt/python
+COPY --from=build /opt/venv /opt/venv
+WORKDIR /app
+COPY backend/grounder/ ./grounder/
+ENV PATH=/opt/venv/bin:${PATH} \
+    PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1
+# uid 1000 is the image's "ubuntu" user; /data/visualgrounding must be owned by 1000:1000.
+USER 1000:1000
+EXPOSE 8000
+CMD ["uvicorn", "grounder.main:app", "--host", "0.0.0.0", "--port", "8000"]
