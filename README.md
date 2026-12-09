@@ -35,6 +35,36 @@ The web UI and its guide text are in Korean.
   imagery such as thermal, ordinal queries ("the second from the left") and Korean text may be
   wrong.
 
+## Result examples
+
+Results of the model server on one RTX 3090, drawn the way the MCP tool and the web UI draw them
+(numbered boxes and points; colours per item).
+
+**refer**, query "가운데 빨간 의자" (the red chair in the middle): one box on the middle chair.
+
+![refer result](docs/images/result_refer.jpg)
+
+**point**, category "사과" (apple): one point per apple, 21 points.
+
+![point result](docs/images/result_point.jpg)
+
+**count**, query "전선 위의 새" (birds on the wire), box mode: 16 counted; the photo has 17 birds, one
+was missed.
+
+![count result](docs/images/result_count.jpg)
+
+**ocr**, all text: CAUTION, OVERHEAD and WORK with their boxes.
+
+![ocr result](docs/images/result_ocr.jpg)
+
+**matte**, query "고양이" (cat): the cut-out PNG shown on a checkerboard (the transparent part). The fur
+edge is kept; where branches cross the body the cut-out has gaps or thin leftovers.
+
+![matte result](docs/images/result_matte.jpg)
+
+The examples show what the service does; they are not an accuracy measurement. Source photos are from
+Wikimedia Commons (CC0 or public domain); see the table in "License" for each.
+
 ## How it fits together
 
 ```
