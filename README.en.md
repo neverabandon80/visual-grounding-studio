@@ -49,8 +49,8 @@ The examples show what the service does; they are not an accuracy measurement. P
 | `segment` | a sentence | boxes and a binary mask |
 | `matte` | a sentence | boxes, an alpha matte and a cut-out PNG |
 
-- One image, one task, answered synchronously. Measured in December 2026 on one RTX 3090, three runs
-  each on earlier example images (not the current ones): most tasks 1.5–3.5 s, `caption` about 12 s.
+- One image, one task, answered synchronously. Measured on 2026-12-10 on one RTX 3090, three runs on
+  each example image: most tasks 1.5–3 s, `caption` about 12 s.
 - Coordinates are original image pixels after EXIF rotation. Uploaded images and result files are
   deleted after one hour.
 - Sentences in Korean go to the model as they are (not translated).

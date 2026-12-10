@@ -3,16 +3,15 @@ import { copyText } from "@/lib/copy"
 import { settings } from "@/lib/settings"
 import { TASKS } from "@/lib/tasks"
 
-// Model time per task, measured on one RTX 3090 in December 2026 (eval/examples/run.py --repeat 3):
-// median–max of the task's runs to 0.5 s, "약 N초" when the two match. The runs used the examples of
-// that time (before 개수, 분할 and 매팅 got the egg and dog photos, and 여러 물체 its breakfast
-// photo; its row came from a fruit plate with three categories), so the text says so.
+// Model time per task, measured on one RTX 3090 on 2026-12-10 (the gallery examples three times
+// each, eval/examples/run.py --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the
+// two match.
 const TIMES: readonly [string, string][] = [
-  ["대상 찾기", "약 1.5초"],
-  ["여러 물체", "약 3초"],
+  ["대상 찾기", "1.5–2.5초"],
+  ["여러 물체", "약 2초"],
   ["점", "약 3초"],
-  ["개수", "약 3.5초"],
-  ["글자", "약 2초"],
+  ["개수", "약 2초"],
+  ["글자", "1.5–2초"],
   ["비슷한 것", "약 2초"],
   ["설명", "약 12초"],
   ["분할", "2.5–3초"],
@@ -110,7 +109,7 @@ export function Guide() {
         </dl>
       </Fold>
       <Fold title="처리 시간">
-        <p>2026년 12월에 RTX 3090 한 장에서, 지금과 다른 예시 이미지로 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.</p>
+        <p>2026년 12월 10일에 RTX 3090 한 장에서 예시마다 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.</p>
         <table className="w-fit text-left">
           <tbody>
             {TIMES.map(([name, time]) => (
