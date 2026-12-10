@@ -292,7 +292,9 @@ def internal_health() -> dict:
 @app.post("/internal/ground")
 async def ground(req: GroundRequest) -> dict:
     if state["model"] != "loaded":
-        raise Fail(503, "MODEL_NOT_READY", "모델을 올리는 중이거나 올리지 못했습니다.")
+        raise Fail(
+            503, "MODEL_NOT_READY", "모델을 불러오는 중이거나 불러오지 못했습니다."
+        )
     check_inputs(req)
     path = resolve_image(req.image)
     return await asyncio.get_running_loop().run_in_executor(EXECUTOR, run, req, path)

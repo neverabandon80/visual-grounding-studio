@@ -11,6 +11,6 @@ export function healthBadge(health: HealthState): { text: string; tone: BadgeTon
   if (health.model === "loaded") {
     return { text: `모델 준비됨 · 대기 ${health.queue_length ?? 0}건`, tone: "ok" }
   }
-  if (health.model === "loading") return { text: "모델 올리는 중", tone: "busy" }
+  if (health.model === "loading") return { text: "모델 불러오는 중", tone: "busy" }
   return { text: "모델 서버 점검 중", tone: "down" }
 }

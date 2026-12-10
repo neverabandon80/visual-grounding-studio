@@ -1,6 +1,6 @@
 # visual-grounding-studio
 
-[한국어](README.ko.md)
+[한국어](README.md)
 
 Give one image and a sentence (Korean or English): it finds and counts the target, reads the text in
 the image, and cuts the target out of its background. Use it from a web UI or as an MCP tool in
@@ -14,7 +14,8 @@ Web UI (Korean): detect · 바나나, 식빵, 소시지, 컵 → 4 boxes, 2.3 s
 
 ## Result examples
 
-One sentence in, these results out (one RTX 3090, drawn as the web UI and MCP tool draw them).
+Each result below comes from one sentence (run on one RTX 3090, drawn the way the web UI and the
+MCP tool draw results).
 
 <table>
   <tr>
@@ -43,20 +44,20 @@ The examples show what the service does; they are not an accuracy measurement. P
 | `point` | categories or a sentence | points |
 | `count` | a sentence (box or point mode) | the count and boxes or points |
 | `ocr` | nothing (all text) or the text to find | text and boxes |
-| `similar` | 1–5 example boxes | boxes of similar objects |
+| `similar` | 1–5 reference boxes | boxes of similar objects |
 | `caption` | nothing | a Korean description (translated with [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)) and boxes of the objects it names |
 | `segment` | a sentence | boxes and a binary mask |
 | `matte` | a sentence | boxes, an alpha matte and a cut-out PNG |
 
-- One image, one task, answered synchronously. On one RTX 3090 most tasks take 1.5–3.5 s; `caption`
-  about 12 s.
+- One image, one task, answered synchronously. Measured in December 2026 on one RTX 3090, three runs
+  each on earlier example images (not the current ones): most tasks 1.5–3.5 s, `caption` about 12 s.
 - Coordinates are original image pixels after EXIF rotation. Uploaded images and result files are
   deleted after one hour.
-- Queries in Korean go to the model as they are (not translated).
+- Sentences in Korean go to the model as they are (not translated).
 - Not supported: video files, batches of images, table or paragraph layout of documents (text is
   read), GUI element locations.
 - May be wrong: small objects, counts beyond a few dozen, symbols in technical drawings, special
-  imagery such as thermal, ordinal queries ("the second from the left"), reading Korean text in
+  imagery such as thermal, sentences that give an order ("the second from the left"), reading Korean text in
   images (`ocr`).
 
 ## How it fits together
@@ -83,11 +84,36 @@ result files  <data dir>/files/ (deleted after 1 h)
   task on that id. The API is in [`docs/openapi.yaml`](docs/openapi.yaml).
 - The UI also works under a reverse proxy path prefix (`X-Forwarded-Prefix`).
 
+## How it works
+
+1. **Upload** (`POST /api/v1/images`): the size (50 MiB by default), the format (JPEG, PNG or WebP, read from the first bytes of the file) and the pixel count are checked. The image is stored upright with its EXIF rotation applied, and an `image_id` is returned.
+2. **Request check** (`POST /api/v1/ground`): the inputs each task needs or does not take, and their length limits, are checked. Reference boxes must lie inside the image.
+3. **Queue**: besides the one being processed, up to four requests may wait; more are refused with `BUSY` (429). Requests go to the model server one at a time. A whole request has a 180 s limit (`TIMEOUT`, 504).
+4. **Model run** (grounder): WeVisOne-VL-4B runs once with the task's fixed instruction (temperature 0, at most 4096 output tokens).
+5. **Output reading**: coordinates on the model's 0–1000 grid become original pixels; labels, the count and the status (`ok`, `truncated`, `invalid_output`) are set.
+6. **Post-processing**: for segment and matte, the masks from the mask decoder are written as mask, alpha and cut-out PNG files. For caption, Index-Translate-2B translates the sentence and labels into Korean.
+7. **Response**: the result JSON carries the file addresses. The web UI draws the result in the browser; the MCP tool also returns a preview PNG at most 1280 px on the long side. Uploaded images and result files are deleted after one hour.
+
+| Task | Instruction given to the model | Model output | Post-processing | Result |
+| --- | --- | --- | --- | --- |
+| `refer` | `Locate the instances that match the following description: <sentence>.` | `<ref>…</ref><box>…</box>` | coordinates to pixels | boxes |
+| `detect` | `Locate all the instances that match the following description: <cat1>. <cat2>.` | one `<ref>category</ref><box>…</box>` per category | coordinates to pixels; output blocks matched to categories | boxes per category |
+| `point` | `point to: <cat1>. <cat2>` or `point to: <sentence>` | `<ref>…</ref><point>…</point>` | coordinates to pixels | points |
+| `count` | box: `How many <sentence> in the image? Please count them with boxes.` / point: `How many <sentence> in the image?` | boxes or points | count = `Total number: N` when present, else the number of boxes or points | count and boxes or points |
+| `ocr` | all text: `detect all the word in the box format` / find: `Locate the following text in the image: <text>` | `<ref>text read</ref><box>…</box>` | coordinates to pixels | text and boxes |
+| `similar` | `Locate all similar objects in the image based on the reference boxes: <ref>object 1</ref><box>reference boxes (0–1000)</box>` | boxes | coordinates to pixels; label "비슷한 물체" (similar object) | boxes |
+| `caption` | `describe the image with bounding boxes in detail` | an English sentence with `<ref>…</ref><box>…</box>` | sentence without tags; sentence and labels translated (English kept if translation fails) | Korean description and boxes |
+| `segment` | `Locate the instances that match the following description and provide the alpha mattes: <sentence>.` | boxes and masks | probability ≥ 0.5 becomes 255 | boxes, binary mask PNGs |
+| `matte` | same as `segment` | boxes and masks | probability as alpha; instances combined as 1 − ∏(1 − aᵢ); RGBA cut-out | boxes, alpha, cut-out PNG |
+
+Details are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (Korean).
+
 ## Quick start
 
-Needs a Linux server with an NVIDIA GPU (24 GB class recommended: on an RTX 3090 about 13 GB after
-loading, about 21 GB after a matte on a crowded image), a driver that supports CUDA 13.0, Docker with Compose
-v2, the NVIDIA Container Toolkit, and about 24 GB of disk (15 GB of weights, 9 GB of Docker images).
+You need a Linux server with an NVIDIA GPU (24 GB class recommended: on an RTX 3090 about 13 GB after
+loading both models, about 21 GB after a matte of an image with 13 people), a driver that supports
+CUDA 13.0, Docker with Compose v2, the NVIDIA Container Toolkit, and about 23 GB of disk (14.3 GB of
+weights, 8.7 GB of Docker images).
 The full steps, checks and options are in [`INSTALL.md`](INSTALL.md) (Korean).
 
 ```bash
@@ -120,7 +146,8 @@ Then open `http://<server address>:8000/` and pick an example image.
 To use it from Claude Code:
 
 ```bash
-claude mcp add --transport http --scope user visualgrounding http://<server address>:8000/mcp
+claude mcp add --transport http --scope user visualgrounding \
+  http://<server address>:8000/mcp
 ```
 
 See [`docs/MCP.md`](docs/MCP.md) (Korean) for what to ask and what the tool returns.
@@ -132,7 +159,7 @@ See [`docs/MCP.md`](docs/MCP.md) (Korean) for what to ask and what the tool retu
 - **`image_url` is off by default.** When enabled (`VG_IMAGE_URL_ALLOWED_NETS`), the server fetches
   URLs on a user's behalf; list only the networks of image servers you trust (server-side request
   forgery risk). Loopback, link-local and the server's own address are always refused, and redirects
-  are not followed. See `INSTALL.md`, section 10.
+  are not followed. See section 10 of [`INSTALL.md`](INSTALL.md#10-보안) (Korean).
 - Uploaded images and result files can be fetched by anyone who knows their address until they are
   deleted (one hour by default).
 

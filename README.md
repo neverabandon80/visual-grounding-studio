@@ -1,6 +1,6 @@
 # visual-grounding-studio
 
-[English](README.md)
+[English](README.en.md)
 
 이미지 한 장과 문장(한국어·영어)을 넣으면 대상의 위치를 찾고, 개수를 세고, 이미지 속 글자를 읽고, 대상을 배경에서 오려 냅니다. 웹 화면에서 바로 쓰거나 Claude Code의 MCP 도구로 쓸 수 있습니다. 모델은 모든 작업을 맡는 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)와 설명(caption)을 한국어로 옮기는 [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)이며, 둘 다 GPU 한 장에서 돕니다.
 
@@ -38,16 +38,16 @@
 | `point` 점 | 범주 또는 문장 | 점 |
 | `count` 개수 | 문장(박스 또는 점 방식) | 개수와 박스·점 |
 | `ocr` 글자 | 없음(모든 글자) 또는 찾을 글자 | 글자와 박스 |
-| `similar` 비슷한 것 | 예시 박스 1–5개 | 비슷한 물체의 박스 |
+| `similar` 비슷한 것 | 기준 박스 1–5개 | 비슷한 물체의 박스 |
 | `caption` 설명 | 없음 | 한국어 설명([Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)로 번역)과 설명에 나온 대상의 박스 |
 | `segment` 분할 | 문장 | 박스와 이진 마스크 |
 | `matte` 매팅 | 문장 | 박스, 알파 매트, 오려 낸 PNG |
 
-- 이미지 한 장에 작업 하나를 요청하면, 결과가 나올 때까지 기다렸다가 응답으로 받습니다. RTX 3090 한 장에서 대부분 1.5–3.5초, 설명은 약 12초 걸립니다.
+- 이미지 한 장에 작업 하나를 요청하면, 결과가 나올 때까지 기다렸다가 응답으로 받습니다. 처리 시간은 2026년 12월에 RTX 3090 한 장에서 지금과 다른 예시 이미지로 3번씩 잰 값으로, 대부분 1.5–3.5초, 설명은 약 12초였습니다.
 - 좌표는 EXIF 회전을 적용한 원본 이미지의 픽셀 기준입니다. 올린 이미지와 결과 파일은 1시간 뒤 삭제됩니다.
-- 한국어 질의는 번역하지 않고 그대로 모델에 넣습니다.
+- 한국어 문장은 번역하지 않고 그대로 모델에 넣습니다.
 - 지원하지 않는 것: 영상 파일, 여러 이미지 일괄 처리, 문서의 표·문단 구조 정리(글자는 읽음), 화면(GUI) 요소의 위치.
-- 틀릴 수 있는 것: 작은 대상, 수십 개가 넘는 개수, 도면 기호, 열화상 같은 특수 이미지, 순서를 지정한 질의("왼쪽에서 두 번째"), 이미지 속 한글 글자 읽기(`ocr`).
+- 틀릴 수 있는 것: 작은 대상, 수십 개가 넘는 개수, 도면 기호, 열화상 같은 특수 영상, 순서를 지정한 문장("왼쪽에서 두 번째"), 이미지 속 한글 글자 읽기(`ocr`).
 
 ## 구성
 
@@ -72,9 +72,35 @@ v
 - 이미지를 먼저 올려 번호를 받고(`POST /api/v1/images` → `image_id`), 그 번호로 `POST /api/v1/ground`에 작업을 요청합니다. API 명세는 [`docs/openapi.yaml`](docs/openapi.yaml)에 있습니다.
 - 리버스 프록시의 경로 접두어 아래에서도 화면이 동작합니다(`X-Forwarded-Prefix`).
 
+## 처리 흐름
+
+요청 하나는 다음 순서로 처리됩니다.
+
+1. **업로드** (`POST /api/v1/images`): 크기(기본 50MiB), 형식(파일 앞부분으로 JPEG·PNG·WebP 판별), 화소 수 상한을 검사합니다. EXIF 회전을 적용해 바로 선 이미지로 저장하고 `image_id`를 돌려줍니다.
+2. **요청 검사** (`POST /api/v1/ground`): 작업별로 필요한 입력과 쓸 수 없는 입력, 길이 상한을 검사합니다. 기준 박스가 이미지 안에 있는지도 확인합니다.
+3. **대기열**: 처리 중인 1건 말고도 4건까지 기다릴 수 있고, 그보다 많으면 `BUSY`(429)로 거절합니다. 모델 서버에는 한 번에 한 건씩 차례로 보냅니다. 요청 전체에 180초 제한이 있습니다(넘으면 `TIMEOUT`, 504).
+4. **모델 실행** (grounder): 작업마다 정해진 지시문으로 WeVisOne-VL-4B를 한 번 실행합니다(온도 0, 출력 최대 4096토큰).
+5. **출력 해석**: 모델이 0–1000 격자로 낸 좌표를 원본 픽셀로 바꾸고, 라벨·개수·상태(`ok`, `truncated`, `invalid_output`)를 정합니다.
+6. **후처리**: 분할·매팅은 마스크 디코더가 만든 마스크로 마스크·알파·오려 낸 PNG 파일을 씁니다. 설명은 Index-Translate-2B로 문장과 라벨을 한국어로 옮깁니다.
+7. **응답**: 결과 JSON에 파일 주소를 담아 돌려줍니다. 웹 화면은 브라우저에서 결과를 그리고, MCP 도구는 긴 변 1280px 이하의 미리보기 PNG를 함께 줍니다. 올린 이미지와 결과 파일은 1시간 뒤 삭제됩니다.
+
+| 작업 | 모델에 넣는 지시문 | 모델 출력 | 후처리 | 결과 |
+| --- | --- | --- | --- | --- |
+| `refer` | `Locate the instances that match the following description: <문장>.` | `<ref>…</ref><box>…</box>` | 좌표 변환 | 박스 |
+| `detect` | `Locate all the instances that match the following description: <범주1>. <범주2>.` | 범주마다 `<ref>범주</ref><box>…</box>` | 좌표 변환, 출력 블록을 범주에 맞춤 | 범주별 박스 |
+| `point` | `point to: <범주1>. <범주2>` 또는 `point to: <문장>` | `<ref>…</ref><point>…</point>` | 좌표 변환 | 점 |
+| `count` | 박스: `How many <문장> in the image? Please count them with boxes.` / 점: `How many <문장> in the image?` | 박스 또는 점 | 개수 = `Total number: N`이 있으면 그 값, 없으면 박스·점 수 | 개수와 박스·점 |
+| `ocr` | 모든 글자: `detect all the word in the box format` / 찾기: `Locate the following text in the image: <글자>` | `<ref>읽은 글자</ref><box>…</box>` | 좌표 변환 | 글자와 박스 |
+| `similar` | `Locate all similar objects in the image based on the reference boxes: <ref>object 1</ref><box>기준 박스(0–1000)</box>` | 박스 | 좌표 변환, 라벨은 "비슷한 물체" | 박스 |
+| `caption` | `describe the image with bounding boxes in detail` | 영어 문장 속 `<ref>…</ref><box>…</box>` | 태그를 뺀 문장, 문장·라벨 번역(실패하면 영어 그대로) | 한국어 설명과 박스 |
+| `segment` | `Locate the instances that match the following description and provide the alpha mattes: <문장>.` | 박스와 마스크 | 확률 0.5 이상을 255로 | 박스, 이진 마스크 PNG |
+| `matte` | `segment`와 같음 | 박스와 마스크 | 확률을 알파로, 여러 대상은 1 − ∏(1 − aᵢ)로 합침, RGBA로 오려 냄 | 박스, 알파, 오려 낸 PNG |
+
+자세한 내용은 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)에 있습니다.
+
 ## 빠른 시작
 
-NVIDIA GPU가 있는 리눅스 서버(24GB급 권장. RTX 3090에서 모델을 올린 직후 약 13GB, 사람이 많은 이미지를 매팅한 뒤 약 21GB), CUDA 13.0을 지원하는 드라이버, Docker와 Compose v2, NVIDIA Container Toolkit, 디스크 약 24GB(가중치 약 15GB, Docker 이미지 약 9GB)가 필요합니다. 단계별 확인 방법과 선택 사항은 [`INSTALL.md`](INSTALL.md)에 있습니다.
+NVIDIA GPU가 있는 리눅스 서버(24GB급 권장. RTX 3090에서 두 모델을 불러온 직후 약 13GB, 사람 13명이 있는 이미지를 매팅한 뒤 약 21GB), CUDA 13.0을 지원하는 드라이버, Docker와 Compose v2, NVIDIA Container Toolkit, 디스크 약 23GB(가중치 약 14.3GB, Docker 이미지 약 8.7GB)가 필요합니다. 단계별 확인 방법과 선택 사항은 [`INSTALL.md`](INSTALL.md)에 있습니다.
 
 ```bash
 git clone https://github.com/neverabandon80/visual-grounding-studio.git
@@ -96,7 +122,8 @@ cp -n docker/.env.example docker/.env
 
 docker compose -f docker/compose.yaml build grounder app
 docker compose -f docker/compose.yaml up -d grounder app
-curl -s localhost:8000/health   # {"status":"ok","model":"loaded",...}가 나올 때까지 기다립니다
+# {"status":"ok","model":"loaded",...}가 나올 때까지 기다립니다
+curl -s localhost:8000/health
 ```
 
 브라우저에서 `http://<서버 주소>:8000/`을 열고 예시 이미지를 골라 봅니다.
@@ -114,12 +141,12 @@ Claude Code에 무엇을 요청하면 되는지, 도구가 무엇을 돌려주�
 ## 보안
 
 - **인증 기능이 없습니다.** 포트에 접속할 수 있는 사람은 누구나 화면, API, MCP를 쓸 수 있습니다. 신뢰할 수 있는 네트워크에서만 쓰거나, 앞단에 인증을 거치는 리버스 프록시를 두어야 합니다.
-- **이미지 주소 입력(`image_url`)은 기본으로 꺼져 있습니다.** 켜면(`VG_IMAGE_URL_ALLOWED_NETS`) 서버가 사용자를 대신해 그 주소에 접속하므로, 믿을 수 있는 이미지 서버의 네트워크만 적어야 합니다(SSRF 위험). 루프백, 링크 로컬, 서버 자신의 주소는 항상 거부하고, 리다이렉트는 따라가지 않습니다. 자세한 내용은 `INSTALL.md` 10장에 있습니다.
+- **이미지 주소 입력(`image_url`)은 기본으로 꺼져 있습니다.** 켜면(`VG_IMAGE_URL_ALLOWED_NETS`) 서버가 사용자를 대신해 그 주소에 접속하므로, 믿을 수 있는 이미지 서버의 네트워크만 적어야 합니다(SSRF 위험). 루프백, 링크 로컬, 서버 자신의 주소는 항상 거부하고, 리다이렉트는 따라가지 않습니다. 자세한 내용은 [`INSTALL.md`](INSTALL.md#10-보안) 10절에 있습니다.
 - 올린 이미지와 결과 파일은 삭제되기 전까지(기본 1시간) 주소를 아는 사람이면 누구나 받을 수 있습니다.
 
 ## 개발
 
-GPU 없이 도는 테스트, 가짜 모델 서버를 붙인 e2e 테스트, 디렉터리 구성은 [`CONTRIBUTING.md`](CONTRIBUTING.md)에 있습니다. 실행 중인 서버를 확인하는 도구는 [`eval/README.md`](eval/README.md)에 있습니다.
+GPU 없이 도는 테스트, 가짜 모델 서버를 연결한 e2e 테스트, 디렉터리 구성은 [`CONTRIBUTING.md`](CONTRIBUTING.md)에 있습니다. 실행 중인 서버를 확인하는 도구는 [`eval/README.md`](eval/README.md)에 있습니다.
 
 ## 라이선스
 

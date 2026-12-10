@@ -12,7 +12,7 @@ Software installed or downloaded at build time (not included in this repository)
 
 WeVisOne-VL (code)
   https://github.com/Tencent/WeVisOne-VL, commit 9a6bcd85404505df0d05cfb5d97512ccacf35dee
-  Copyright (C) 2026 Tencent. Apache License 2.0.
+  Copyright (C) 2026 Tencent. All rights reserved. Apache License 2.0.
   Installed into the model server image by docker/Dockerfile.grounder. backend/grounder/outputs.py
   re-implements the response parsing rules of wevisone_vl.visualization.parse_predictions, and
   the service's combined alpha is compared with that module's combined_alpha in

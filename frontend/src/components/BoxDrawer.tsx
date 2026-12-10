@@ -74,7 +74,7 @@ export function BoxList({ boxes, onChange }: { boxes: Box[]; onChange: (boxes: B
     <div className="flex flex-col gap-2">
       <span className="text-sm font-semibold">기준 박스</span>
       <p className="text-[13px] text-text-2">
-        오른쪽 이미지 위를 끌어 비슷한 것을 찾을 예시를 박스로 그립니다({boxes.length} / {BOXES_MAX}).
+        오른쪽 이미지 위를 끌어 비슷한 것을 찾을 기준 박스를 그립니다({boxes.length} / {BOXES_MAX}).
         {boxes.length >= BOXES_MAX && ` 기준 박스는 ${BOXES_MAX}개까지입니다.`}
       </p>
       {boxes.length > 0 && (

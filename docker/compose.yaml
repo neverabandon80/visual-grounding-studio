@@ -51,11 +51,9 @@ services:
             - driver: nvidia
               device_ids: ["${VG_GPU:-0}"]
               capabilities: [gpu]
-    # Not restarted by Docker after a reboot: the model takes most of a GPU, so start it yourself
-    # when the GPU is free.
-    restart: "no"
+    restart: ${VG_GROUNDER_RESTART:-unless-stopped}
 
-  # Reverse proxy stand-in (deploy/proxy-mock.conf): serves the app under /visualgrounding/ with
+  # Mock reverse proxy (deploy/proxy-mock.conf): serves the app under /visualgrounding/ with
   # X-Forwarded-Prefix, to check the screen under a path prefix. Starts only with its profile:
   #   docker compose -f docker/compose.yaml --profile mock up -d proxy-mock
   proxy-mock:

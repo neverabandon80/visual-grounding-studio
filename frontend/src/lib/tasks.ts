@@ -74,7 +74,7 @@ export const TASKS: readonly TaskInfo[] = [
     english: "Similar",
     description: "이미지에 박스로 예시를 그리면 비슷한 것을 모두 찾습니다.",
     detail:
-      "결과 칸의 이미지 위에 예시를 박스로 1–5개 그리면, 그것과 비슷한 물체를 모두 찾습니다. 예: 나사 하나에 박스 그리기",
+      "결과 칸의 이미지 위에 기준 박스를 1–5개 그리면, 그것과 비슷한 물체를 모두 찾습니다. 예: 나사 하나에 기준 박스 그리기",
     group: "position",
     input: "boxes",
   },

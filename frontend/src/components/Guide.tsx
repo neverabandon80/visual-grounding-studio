@@ -3,10 +3,10 @@ import { copyText } from "@/lib/copy"
 import { settings } from "@/lib/settings"
 import { TASKS } from "@/lib/tasks"
 
-// Model time per task, measured on one RTX 3090 (the examples three times each, eval/examples/run.py
-// --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the two match. The rows were
-// measured before 개수, 분할 and 매팅 got the egg and dog photos; 여러 물체's row was measured on a
-// fruit plate (three categories) before its breakfast example.
+// Model time per task, measured on one RTX 3090 in December 2026 (eval/examples/run.py --repeat 3):
+// median–max of the task's runs to 0.5 s, "약 N초" when the two match. The runs used the examples of
+// that time (before 개수, 분할 and 매팅 got the egg and dog photos, and 여러 물체 its breakfast
+// photo; its row came from a fruit plate with three categories), so the text says so.
 const TIMES: readonly [string, string][] = [
   ["대상 찾기", "약 1.5초"],
   ["여러 물체", "약 3초"],
@@ -27,7 +27,7 @@ const LIMITS = [
   "도면 기호: 도면 속 기호는 찾기·세기 모두 맞지 않을 때가 많습니다.",
   "특수 영상: 열화상 같은 특수 영상에서는 찾기와 개수가 실사보다 낮습니다.",
   '순서 지정 질의: "왼쪽에서 몇 번째" 같은 질의는 맞히지 못할 때가 많습니다.',
-  "한글 글자: 한글 글자는 가로로 크게 쓴 글자에 쓰세요. 세로 글자, 작은 글자, 촘촘한 글자는 빠지거나 다르게 읽힐 수 있습니다. 크게 쓴 글자도 틀리게 읽거나 로마자로 나올 수 있습니다.",
+  "한글 글자: 가로로 크게 쓴 한글만 잘 읽습니다. 세로 글자, 작은 글자, 촘촘한 글자는 빠지거나 다르게 읽힐 수 있습니다. 크게 쓴 글자도 틀리게 읽거나 로마자로 나올 수 있습니다.",
   "설명: 문장 속 사람 수와 위치 관계(왼쪽·오른쪽, 앞·뒤)는 틀릴 수 있습니다.",
   "비슷한 것: 기준으로 그린 대상도 결과에 들어갑니다.",
 ]
@@ -74,7 +74,7 @@ function ClaudeCode() {
       <p>MCP 주소</p>
       <Line text={mcp} label="MCP 주소" />
       <p>
-        한 번 붙이기(Claude Code 터미널). <code className="font-mono text-[13px]">--scope user</code>라 어느 폴더에서 연 세션에서도 보입니다. 이미 붙어 있다면 다시 붙여야 새 도구 설명을 읽습니다.
+        한 번 연결하기(Claude Code 터미널). <code className="font-mono text-[13px]">--scope user</code>라 어느 폴더에서 연 세션에서도 보입니다. 이미 연결되어 있다면 다시 연결해야 새 도구 설명을 읽습니다.
       </p>
       <Line text={`claude mcp add --transport http --scope user visualgrounding ${mcp}`} label="claude mcp add 명령" />
       <ul className="list-disc pl-5">
@@ -82,7 +82,7 @@ function ClaudeCode() {
           내 PC의 이미지: 서버는 내 PC의 파일을 읽지 못합니다. Claude Code가 먼저{" "}
           <code className="font-mono text-[13px]">curl -F file=@&lt;경로&gt; {base}/api/v1/images</code>로 올려 image_id를 받은 뒤 도구를 부릅니다.
         </li>
-        <li>업로드 명령은 승인을 묻습니다. 자동 모드(auto mode)에서 막히면, 이 서버로 올리는 것을 승인한다는 취지로 답하면 진행됩니다.</li>
+        <li>업로드 명령은 실행 전에 승인을 묻습니다. 이미지를 이 서버로 보내도 될 때 승인합니다.</li>
         <li>이미지 경로는 붙여 넣지 말고 글자로 적으세요. 붙여 넣으면 이미지 첨부로 바뀌어 경로가 전달되지 않습니다.</li>
         <li>박스·점 결과 그림은 Claude Code 화면에서 보는 미리보기입니다. 파일로 받을 수 있는 것은 분할·매팅의 마스크와 오려 낸 이미지이고, 박스 결과 그림 파일은 이 화면의 "결과 PNG 내려받기"로 받습니다.</li>
         <li>결과 파일을 받을 때는 저장할 폴더를 요청에 적으세요. 적지 않으면 입력 사진과 같은 폴더에 저장될 수 있습니다.</li>
@@ -110,7 +110,7 @@ export function Guide() {
         </dl>
       </Fold>
       <Fold title="처리 시간">
-        <p>RTX 3090 한 장에서 예시를 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.</p>
+        <p>2026년 12월에 RTX 3090 한 장에서, 지금과 다른 예시 이미지로 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.</p>
         <table className="w-fit text-left">
           <tbody>
             {TIMES.map(([name, time]) => (

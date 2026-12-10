@@ -53,7 +53,7 @@ DESCRIPTION = f"""\
 - ocr: query 없으면 모든 글자, 있으면 그 글자를 찾음 → 글자와 박스
 - segment: query → 박스와 마스크 파일 링크
 - matte: query → 박스, 알파 매트·오려 낸 이미지(투명 배경 PNG) 링크
-- similar: reference_boxes(예시 박스 1–5개, [x1, y1, x2, y2] 원본 픽셀) → 비슷한 물체 박스
+- similar: reference_boxes(기준 박스 1–5개, [x1, y1, x2, y2] 원본 픽셀) → 비슷한 물체 박스
 - caption: 입력 없음 → 이미지를 설명한 한국어 문장과 문장 속 대상 박스
 
 질의는 한국어나 영어로 쓴다. 단 ocr의 찾을 글자는 이미지에 적힌 그대로 쓴다.
@@ -150,7 +150,7 @@ async def ground(
     ] = None,
     reference_boxes: Annotated[
         list[list[float]] | None,
-        Field(description="similar의 예시 박스 [x1, y1, x2, y2](원본 픽셀, 1–5개)"),
+        Field(description="similar의 기준 박스 [x1, y1, x2, y2](원본 픽셀, 1–5개)"),
     ] = None,
 ) -> list:
     given = {

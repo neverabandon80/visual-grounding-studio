@@ -166,7 +166,7 @@ test("no source names on screen, and the time note names the GPU", async ({ page
   const times = fold(page, "처리 시간")
   await times.locator("summary").click()
   await expect(times).toContainText(
-    "RTX 3090 한 장에서 예시를 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.",
+    "2026년 12월에 RTX 3090 한 장에서, 지금과 다른 예시 이미지로 3번씩 돌려 잰 모델 처리 시간입니다. 이미지와 찾은 수에 따라 달라지고, 다른 요청이 있으면 기다린 시간이 더해집니다.",
   )
   await expect(times.locator("tr")).toHaveCount(9)
   await expect(page.getByText("예시는 기능 소개용이며 정확도 측정 결과가 아닙니다.")).toBeVisible()
