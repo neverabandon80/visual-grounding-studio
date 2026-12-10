@@ -32,9 +32,9 @@ export const TASKS: readonly TaskInfo[] = [
     task: "detect",
     name: "여러 물체",
     english: "Detection",
-    description: "적은 종류의 물체를 모두 찾습니다. 예: 사람, 자동차, 개",
+    description: "입력한 종류의 물체를 모두 찾습니다. 예: 사람, 자동차, 개",
     detail:
-      "적은 범주마다 해당하는 물체를 모두 박스로 찾습니다. 범주는 1–20개, 하나에 60자까지입니다. 예: 드라이버, 렌치",
+      "입력한 범주마다 해당하는 물체를 모두 박스로 찾습니다. 범주는 1–20개, 하나에 60자까지입니다. 예: 드라이버, 렌치",
     group: "position",
     input: "categories",
   },

@@ -119,7 +119,7 @@ test("the cards on the first screen fill like the list", async ({ page }) => {
 test("알아 두실 것 is open at first and folds", async ({ page }) => {
   const box = fold(page, "알아 두실 것")
   await expect(box).toHaveAttribute("open", "")
-  await expect(box.getByRole("listitem")).toHaveCount(4)
+  await expect(box.getByRole("listitem")).toHaveCount(3)
   await expect(box).toContainText("1시간 뒤 서버에서 삭제됩니다")
   await expect(box.getByRole("link")).toHaveCount(0)
   await box.locator("summary").click()

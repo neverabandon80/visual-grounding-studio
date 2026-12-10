@@ -6,7 +6,7 @@ Give one image and a sentence (Korean or English): it finds and counts the targe
 the image, and cuts the target out of its background. Use it from a web UI or as an MCP tool in
 Claude Code. The models are [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B) for all
 tasks and [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B) for translating
-captions to Korean, on one GPU.
+captions to Korean, both running on one GPU.
 
 <img src="docs/images/ui_detect.jpg" width="100%" alt="The web UI after a detect run: four labelled boxes on a breakfast plate and the list of found boxes">
 
@@ -162,6 +162,8 @@ See [`docs/MCP.md`](docs/MCP.md) (Korean) for what to ask and what the tool retu
   are not followed. See section 10 of [`INSTALL.md`](INSTALL.md#10-보안) (Korean).
 - Uploaded images and result files can be fetched by anyone who knows their address until they are
   deleted (one hour by default).
+
+To report a security problem, see [`SECURITY.md`](SECURITY.md).
 
 ## Development
 

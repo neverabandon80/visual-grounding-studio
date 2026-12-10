@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-이미지 한 장과 문장(한국어·영어)을 넣으면 대상의 위치를 찾고, 개수를 세고, 이미지 속 글자를 읽고, 대상을 배경에서 오려 냅니다. 웹 화면에서 바로 쓰거나 Claude Code의 MCP 도구로 쓸 수 있습니다. 모델은 모든 작업을 맡는 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)와 설명(caption)을 한국어로 옮기는 [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)이며, 둘 다 GPU 한 장에서 돕니다.
+이미지 한 장과 문장(한국어·영어)을 넣으면 대상의 위치를 찾고, 개수를 세고, 이미지 속 글자를 읽고, 대상을 배경에서 오려 냅니다. 웹 화면에서 바로 쓰거나 Claude Code의 MCP 도구로 쓸 수 있습니다. 모델은 모든 작업을 맡는 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)와 설명(caption)을 한국어로 옮기는 [Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B)이며, 둘 다 GPU 한 장에서 실행됩니다.
 
 <img src="docs/images/ui_detect.jpg" width="100%" alt="여러 물체를 실행한 웹 화면: 아침 식사 접시 위 이름 붙은 박스 네 개와 찾은 위치 목록">
 
@@ -143,6 +143,8 @@ Claude Code에 무엇을 요청하면 되는지, 도구가 무엇을 돌려주�
 - **인증 기능이 없습니다.** 포트에 접속할 수 있는 사람은 누구나 화면, API, MCP를 쓸 수 있습니다. 신뢰할 수 있는 네트워크에서만 쓰거나, 앞단에 인증을 거치는 리버스 프록시를 두어야 합니다.
 - **이미지 주소 입력(`image_url`)은 기본으로 꺼져 있습니다.** 켜면(`VG_IMAGE_URL_ALLOWED_NETS`) 서버가 사용자를 대신해 그 주소에 접속하므로, 믿을 수 있는 이미지 서버의 네트워크만 적어야 합니다(SSRF 위험). 루프백, 링크 로컬, 서버 자신의 주소는 항상 거부하고, 리다이렉트는 따라가지 않습니다. 자세한 내용은 [`INSTALL.md`](INSTALL.md#10-보안) 10절에 있습니다.
 - 올린 이미지와 결과 파일은 삭제되기 전까지(기본 1시간) 주소를 아는 사람이면 누구나 받을 수 있습니다.
+
+보안 문제를 발견하면 [`SECURITY.md`](SECURITY.md)의 방법으로 알려 주세요.
 
 ## 개발
 
