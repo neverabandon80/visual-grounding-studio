@@ -4,8 +4,9 @@ import { settings } from "@/lib/settings"
 import { TASKS } from "@/lib/tasks"
 
 // Model time per task, measured on one RTX 3090 (the examples three times each, eval/examples/run.py
-// --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the two match. 여러 물체 has
-// no example yet; its row was measured on a candidate photo (a fruit plate, three categories).
+// --repeat 3): median–max of the task's runs to 0.5 s, "약 N초" when the two match. The rows were
+// measured before 개수, 분할 and 매팅 got the egg and dog photos; 여러 물체's row was measured on a
+// fruit plate (three categories) before its breakfast example.
 const TIMES: readonly [string, string][] = [
   ["대상 찾기", "약 1.5초"],
   ["여러 물체", "약 3초"],

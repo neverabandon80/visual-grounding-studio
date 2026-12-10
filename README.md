@@ -130,15 +130,20 @@ fake model server, and the project layout. Tools for checking a running server a
   | --- | --- | --- | --- | --- |
   | `wm_red_chairs.jpg` | [Wikimedia Commons: Red chairs.jpg](https://commons.wikimedia.org/wiki/File:Red_chairs.jpg) | CC0 | www.Pixel.la Free Stock Photos | resized |
   | `wm_apples_basket.jpg` | [Wikimedia Commons: Apples in basket 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg) | Public domain | George Chernilevsky | resized |
-  | `wm_birds_on_wire.jpg` | [Wikimedia Commons: 5082Flocks of birds sitting on electric wires in the Philippines 01.jpg](https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg) | CC0 | JFVelasquez Floro | resized |
+  | `wm_eggs.jpg` | [Wikimedia Commons: 6-Pack-Chicken-Eggs.jpg](https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg) | Public domain | Evan-Amos | resized |
   | `wm_caution_sign.jpg` | [Wikimedia Commons: Caution Overhead Work sign.jpg](https://commons.wikimedia.org/wiki/File:Caution_Overhead_Work_sign.jpg) | CC0 | The Navigators | resized |
   | `wm_loose_screws.jpg` | [Wikimedia Commons: Vis en vrac.JPG](https://commons.wikimedia.org/wiki/File:Vis_en_vrac.JPG) | Public domain | Medjaï | — |
-  | `wm_tabby_cat.jpg` | [Wikimedia Commons: Brown tabby cat 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg) | Public domain | George Chernilevsky | resized |
+  | `wp_dog.jpg` | [WordPress Photo Directory: 285665d8f2](https://wordpress.org/photos/photo/285665d8f2/) | CC0 (WordPress Photo Directory) | Yam B Chhetri | resized |
   | `wm_potted_plant.jpg` | [Wikimedia Commons: Potted plant. (Maceta).jpg](https://commons.wikimedia.org/wiki/File:Potted_plant._%28Maceta%29.jpg) | CC0 | Omar García | cropped, resized |
+  | `wp_breakfast.jpg` | [WordPress Photo Directory: 5986833fa4](https://wordpress.org/photos/photo/5986833fa4/) | CC0 (WordPress Photo Directory) | Patrick Lumumba | resized |
   | `tless_0090.jpg` | [T-LESS dataset](https://bop.felk.cvut.cz/datasets/) | CC BY 4.0 | T. Hodaň et al. | — |
 
   "Resized": to at most 2048 px on the long side. Every image is saved again without metadata, and
-  its thumbnail in `thumbs/` is the same image reduced to 320 px.
+  its thumbnail in `thumbs/` is the same image reduced to 320 px wide.
+
+  The count and matte result examples above are drawn on two photos no longer in the gallery:
+  [Wikimedia Commons: 5082Flocks of birds sitting on electric wires in the Philippines 01.jpg](https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg) (CC0, JFVelasquez Floro) and
+  [Wikimedia Commons: Brown tabby cat 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg) (Public domain, George Chernilevsky).
 
 - Fonts: IBM Plex Sans KR and IBM Plex Mono, SIL Open Font License 1.1
   ([`frontend/public/licenses/`](frontend/public/licenses/)).
