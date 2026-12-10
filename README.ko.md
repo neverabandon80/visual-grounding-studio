@@ -4,7 +4,9 @@
 
 이미지 한 장과 문장(한국어·영어)을 주면 대상을 찾고, 세고, 글자를 읽고, 배경을 지워 오려 낸다. 웹 화면과 Claude Code용 MCP 도구로 쓴다. 모델은 GPU 한 장에서 도는 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B)다.
 
-웹 화면과 안내문은 한국어다.
+| | |
+| --- | --- |
+| 웹 화면: 예시를 고르거나 이미지를 넣는다<br><img src="docs/images/ui_start.jpg" width="100%" alt="처음 연 웹 화면: 이미지 넣는 곳, 작업 선택, 예시 카드 세 장"> | 여러 물체 · 바나나, 식빵, 소시지, 컵 → 박스 4개, 2.3초<br><img src="docs/images/ui_detect.jpg" width="100%" alt="여러 물체를 실행한 웹 화면: 아침 식사 접시 위 이름 붙은 박스 네 개와 찾은 위치 목록"> |
 
 ## 결과 예시
 
@@ -13,8 +15,8 @@
 | | |
 | --- | --- |
 | **대상 찾기** · "가운데 빨간 의자" → 박스 1개<br><img src="docs/images/result_refer.jpg" width="100%" alt="대상 찾기 결과: 가운데 빨간 의자에 박스 하나"> | **점** · "사과" → 점 21개<br><img src="docs/images/result_point.jpg" width="100%" alt="점 결과: 바구니 속 사과마다 점 하나"> |
-| **개수** · "전선 위의 새" → 16개(사진 속 새는 17마리, 하나를 놓침)<br><img src="docs/images/result_count.jpg" width="100%" alt="개수 결과: 전선 위 새마다 박스"> | **글자** · 모든 글자 → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="글자 결과: 경고 표지 세 줄에 박스"> |
-| **매팅** · "고양이" → 오려 낸 PNG(체크무늬 = 투명, 가지가 몸 앞을 지나는 곳은 빔)<br><img src="docs/images/result_matte.jpg" width="100%" alt="매팅 결과: 체크무늬 위에 오려 낸 고양이"> | |
+| **개수** · "달걀", 박스 방식 → 6개<br><img src="docs/images/result_count.jpg" width="100%" alt="개수 결과: 달걀판 속 달걀 여섯 개마다 박스"> | **글자** · 모든 글자 → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="글자 결과: 경고 표지 세 줄에 박스"> |
+| **매팅** · "개" → 오려 낸 PNG(체크무늬 = 투명)<br><img src="docs/images/result_matte.jpg" width="100%" alt="매팅 결과: 체크무늬 위에 오려 낸 개"> | **분할** · "개" → 마스크<br><img src="docs/images/result_segment.jpg" width="100%" alt="분할 결과: 개 위에 덮인 마스크"> |
 
 예시는 기능을 보여 주는 것이며 정확도 측정이 아니다. 사진 출처는 [라이선스](#라이선스) 절에 있다.
 
@@ -116,7 +118,5 @@ claude mcp add --transport http --scope user visualgrounding http://<서버 주�
   | `tless_0090.jpg` | [T-LESS 데이터셋](https://bop.felk.cvut.cz/datasets/) | CC BY 4.0 | T. Hodaň 외 | — |
 
   "줄임"은 긴 변 2048px 이하로 줄인 것이다. 모든 이미지는 메타데이터 없이 다시 저장했고, `thumbs/`의 썸네일은 같은 이미지를 너비 320px로 줄인 것이다.
-
-  위 결과 예시 중 개수와 매팅은 갤러리에서 뺀 두 장에 그렸다: [Wikimedia Commons: 5082Flocks of birds sitting on electric wires in the Philippines 01.jpg](https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg)(CC0, JFVelasquez Floro), [Wikimedia Commons: Brown tabby cat 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg)(Public domain, George Chernilevsky).
 
 - 글꼴: IBM Plex Sans KR, IBM Plex Mono, SIL Open Font License 1.1([`frontend/public/licenses/`](frontend/public/licenses/)).

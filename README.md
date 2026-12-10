@@ -7,6 +7,10 @@ the image, and cuts the target out of its background. Use it from a web UI or as
 Claude Code. The model is
 [WeVisOne-VL-4B](https://huggingface.co/tencent/WeVisOne-VL-4B) on one GPU.
 
+| | |
+| --- | --- |
+| The web UI (Korean): pick an example or drop an image<br><img src="docs/images/ui_start.jpg" width="100%" alt="The web UI on first open: image drop area, task choices and three example cards"> | detect · 바나나, 식빵, 소시지, 컵 → 4 boxes, 2.3 s<br><img src="docs/images/ui_detect.jpg" width="100%" alt="The web UI after a detect run: four labelled boxes on a breakfast plate and the list of found boxes"> |
+
 The web UI and its guide text are in Korean.
 
 ## Result examples
@@ -16,8 +20,8 @@ One sentence in, these results out (one RTX 3090, drawn as the web UI and MCP to
 | | |
 | --- | --- |
 | **refer** · "가운데 빨간 의자" (the red chair in the middle) → 1 box<br><img src="docs/images/result_refer.jpg" width="100%" alt="refer result: one box on the middle red chair"> | **point** · "사과" (apple) → 21 points<br><img src="docs/images/result_point.jpg" width="100%" alt="point result: a point on each apple in a basket"> |
-| **count** · "전선 위의 새" (birds on the wire) → 16 (the photo has 17; one missed)<br><img src="docs/images/result_count.jpg" width="100%" alt="count result: boxes on birds sitting on a wire"> | **ocr** · all text → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="ocr result: boxes on the three lines of a caution sign"> |
-| **matte** · "고양이" (cat) → cut-out PNG (checkerboard = transparent; gaps where branches cross the body)<br><img src="docs/images/result_matte.jpg" width="100%" alt="matte result: a cat cut out on a checkerboard"> | |
+| **count** · "달걀" (eggs), box mode → 6<br><img src="docs/images/result_count.jpg" width="100%" alt="count result: a box on each of six eggs in a carton"> | **ocr** · all text → CAUTION / OVERHEAD / WORK<br><img src="docs/images/result_ocr.jpg" width="100%" alt="ocr result: boxes on the three lines of a caution sign"> |
+| **matte** · "개" (dog) → cut-out PNG (checkerboard = transparent)<br><img src="docs/images/result_matte.jpg" width="100%" alt="matte result: a dog cut out on a checkerboard"> | **segment** · "개" (dog) → mask<br><img src="docs/images/result_segment.jpg" width="100%" alt="segment result: a mask over the dog"> |
 
 The examples show what the service does; they are not an accuracy measurement. Photo sources are in
 [License](#license).
@@ -140,10 +144,6 @@ fake model server, and the project layout. Tools for checking a running server a
 
   "Resized": to at most 2048 px on the long side. Every image is saved again without metadata, and
   its thumbnail in `thumbs/` is the same image reduced to 320 px wide.
-
-  The count and matte result examples above are drawn on two photos no longer in the gallery:
-  [Wikimedia Commons: 5082Flocks of birds sitting on electric wires in the Philippines 01.jpg](https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg) (CC0, JFVelasquez Floro) and
-  [Wikimedia Commons: Brown tabby cat 2018 G1.jpg](https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg) (Public domain, George Chernilevsky).
 
 - Fonts: IBM Plex Sans KR and IBM Plex Mono, SIL Open Font License 1.1
   ([`frontend/public/licenses/`](frontend/public/licenses/)).

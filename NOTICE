@@ -87,14 +87,11 @@ wide, every image saved again without metadata)
     (https://creativecommons.org/licenses/by/4.0/).
 
 docs/images/result_*.jpg
-  Results drawn on wm_red_chairs.jpg, wm_apples_basket.jpg and wm_caution_sign.jpg above (same
-  sources and licenses), and on two photos no longer in the gallery, reduced to 1280 px:
-    Wikimedia Commons, File:5082Flocks of birds sitting on electric wires in the Philippines 01.jpg
-    https://commons.wikimedia.org/wiki/File:5082Flocks_of_birds_sitting_on_electric_wires_in_the_Philippines_01.jpg
-    CC0, JFVelasquez Floro (result_count.jpg).
-    Wikimedia Commons, File:Brown tabby cat 2018 G1.jpg
-    https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2018_G1.jpg
-    Public domain, George Chernilevsky (result_matte.jpg).
+  Results drawn on wm_red_chairs.jpg, wm_apples_basket.jpg, wm_eggs.jpg, wm_caution_sign.jpg and
+  wp_dog.jpg above (same sources and licenses), reduced to 1280 px.
+docs/images/ui_*.jpg
+  Screenshots of this project's web UI, showing wm_red_chairs.jpg, wp_dog.jpg, tless_0090.jpg and
+  wp_breakfast.jpg above (same sources and licenses), reduced to 1600 px wide.
 
 backend/tests/fixtures/model_responses.jsonl
   Text responses of WeVisOne-VL-4B for the demo images of the WeVisOne-VL repository, with the
