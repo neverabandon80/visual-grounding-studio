@@ -10,7 +10,7 @@ captions to Korean, both running on one GPU.
 
 <img src="docs/images/ui_detect.jpg" width="100%" alt="The web UI after a detect run: four labelled boxes on a breakfast plate and the list of found boxes">
 
-Web UI (Korean): detect · 바나나, 식빵, 소시지, 컵 → 4 boxes, 2.3 s
+Web UI (Korean): detect · 바나나, 식빵, 소시지, 컵 → 4 boxes, 2.2 s
 
 ## Result examples
 
